@@ -297,6 +297,7 @@
 - **能力时间线**（`docs/whatsnew.md`，演进即"哪些能力是哪一版才有"）：
   - Office.js 支持随 PRO 引入，逐步覆盖：值转换 → 自定义函数 → 流式函数 → 对象句柄 → 脚本（WithScript）→ 动态数组/volatile/枚举 → App Mode 表单；
   - 版本差异直接影响引擎分支：`runtime < 1.4` 的裸值降级、Pyodide ≥ 0.28 的 JsNull 哨兵——升级 Excel/Office.js runtime 前先对照此时间线评估兼容面。
+- **桌面端 `book.officejs()` 通道（上游 officejs-slice 切片引入，与网页端引擎互补）**：桌面版 Book 经 `xlwings/xlwings/main.py` 的 `Book.officejs()` 暴露 Office.js 会话（`.api` 代理解析、嵌套集合 load、RequestContext 快照保持）；配套异常类 `xw.OfficeJsError` 与 `OfficeJsWriteWithheld`（Wingman dry run 扣留写入时抛出，见 `xlwings/xlwings/__init__.py`），并在 `isNullObject` 可用时机上有明确语义。该面仍在快速演进，使用前以 `xlwings/docs/whatsnew.md` 与源码为准。
 
 ## 附录：源码与教程路径
 
@@ -310,5 +311,6 @@
 | 配套测试 | `xlwings/tests/test_custom_functions_officejs.py` 等（见阶段七） |
 | 官方清单参考 | 微软 office-js-docs-reference 的 docs/manifest 与 requirement-sets |
 | 官方测试/发布文档 | Microsoft Learn `testing/` 与 `publish/` 目录（见阶段七/八官方支撑） |
+| 桌面端 officejs 会话 | `xlwings/xlwings/main.py` 的 `Book.officejs()`；异常类在 `xlwings/xlwings/__init__.py` |
 | 服务端侧 | `references/14-xlwings-server-guidance.md`（Server 运行时） |
 | Lite 适配 | `references/15-xlwings-lite-guidance.md`（浏览器端分支） |

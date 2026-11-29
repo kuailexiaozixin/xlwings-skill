@@ -7,8 +7,8 @@
       "repo": "xlwings/xlwings",
       "ref": "main",
       "subpath": "",
-      "pinned_sha": "9bc850bf72fc9ec57b88eb8acc6c0b367ae3ae1d",
-      "last_synced": "2026-11-28"
+      "pinned_sha": "c589be999e62b6c4ecbbf81b81bd94d9536a0808",
+      "last_synced": "2026-11-29"
     },
     {
       "id": "xlwings-server",
@@ -16,8 +16,8 @@
       "repo": "xlwings/xlwings-server",
       "ref": "main",
       "subpath": "",
-      "pinned_sha": "e3728efd1fdfdd89f57618e8ed729fc12f6555ef",
-      "last_synced": "2026-11-28"
+      "pinned_sha": "0f55a37da968fff7cd296731b846b4510765b7bb",
+      "last_synced": "2026-11-29"
     },
     {
       "id": "xlwings-lite",
