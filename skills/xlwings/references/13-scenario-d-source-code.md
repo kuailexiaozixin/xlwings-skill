@@ -286,6 +286,8 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 
 **对象模型**（`main.py`）：`App`（Excel 实例：`books`/`activate`/`quit`/`calculation`/`screen_updating`/`visible`）；`Book`（工作簿：`sheets`/`app`/`open`/`save`/`close`/`names`，UDF 模块注入 `book.set_mock_caller`）；`Sheet`（`cells`/`range`/`used_range`/`names`/`autofit`/`move`）；`Range`（`value`/`formula`/`options`/`expand`/`end`/`api`/`color`/`number_format`/`move`）；`Chart`/`Shape`/`Name`/`Table`。**`api` 属性直通 COM 原生对象**——xlwings 对象只是瘦封装，复杂操作可下探 COM。基类在 `base_classes.py`（平台无关抽象），`constants.py` 为 Excel 常量枚举。
 
+**生命周期事件系统**（`events.py`，随 `xw.on`/`xw.Event`/`xw.events` 引入）：装饰器 `xw.on(event, **options)` 把回调挂到事件；`xw.Event` 暴露各类事件常量——工作表/工作簿/表的 changed、chart/shape 事件常量，以及 `xw.Event.chart`/`xw.Event.shape`；工作表 changed 事件携带 `xw.Worksheet.changed` 与变更字段。与 VBA 的 `WorkbookEvents` 事件钩子同构，但在 Python 侧以装饰器注册、事件名走常量枚举。使用前以 `xlwings/docs/whatsnew.md` 为准（仍在演进）。
+
 **COM 服务器**（`com_server.py`）——VBA↔Python 对象操作协议：
 
 - `XLPython` COM 类（`_public_methods_` 26 个方法）：`Module`（导入 Python 模块）/`Tuple`/`TupleFromArray`/`Dict`/`DictFromArray`/`List`/`ListFromArray`（构造容器）/`Obj`（通用包装）/`Str`/`Var`/`Call`（调用可调用对象）/`GetItem`/`SetItem`/`DelItem`/`Contains`（容器操作）/`GetAttr`/`SetAttr`/`DelAttr`/`HasAttr`（属性操作）/`Eval`/`Exec`（执行代码）/`ShowConsole`/`Builtin`/`Len`/`Bool`/`CallUDF`（调用 UDF）；
