@@ -286,7 +286,12 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 
 **对象模型**（`main.py`）：`App`（Excel 实例：`books`/`activate`/`quit`/`calculation`/`screen_updating`/`visible`）；`Book`（工作簿：`sheets`/`app`/`open`/`save`/`close`/`names`，UDF 模块注入 `book.set_mock_caller`）；`Sheet`（`cells`/`range`/`used_range`/`names`/`autofit`/`move`）；`Range`（`value`/`formula`/`options`/`expand`/`end`/`api`/`color`/`number_format`/`move`）；`Chart`/`Shape`/`Name`/`Table`。**`api` 属性直通 COM 原生对象**——xlwings 对象只是瘦封装，复杂操作可下探 COM。基类在 `base_classes.py`（平台无关抽象），`constants.py` 为 Excel 常量枚举。
 
-**生命周期事件系统**（`events.py`，随 `xw.on`/`xw.Event`/`xw.events` 引入）：装饰器 `xw.on(event, **options)` 把回调挂到事件；`xw.Event` 暴露各类事件常量——工作表/工作簿/表的 changed、chart/shape 事件常量，以及 `xw.Event.chart`/`xw.Event.shape`；工作表 changed 事件携带 `xw.Worksheet.changed` 与变更字段。与 VBA 的 `WorkbookEvents` 事件钩子同构，但在 Python 侧以装饰器注册、事件名走常量枚举。使用前以 `xlwings/docs/whatsnew.md` 为准（仍在演进）。
+**生命周期事件系统**（`events.py`，随 PR #2806 lifecycle-events 引入，导出为 `xw.on`/`xw.Event`/`xw.events`）：
+
+- **事件常量模块 `xw.events`**：dot 命名常量——`runtime.startup`；workbook（`activated`/`selection_changed`）；worksheet（`activated`/`deactivated`/`added`/`deleted`/`changed`/`calculated`/`selection_changed`/`format_changed`/`formula_changed`/`row_sorted`/`column_sorted`/`single_clicked`/`row_hidden_changed`/`protection_changed`/`name_changed`/`visibility_changed`/`moved`）；table（`added`/`deleted`/`changed`/`selection_changed`）；chart（`activated`/`deactivated`/`added`/`deleted`）；comment（`added`/`changed`/`deleted`）；shape（`activated`/`deactivated`）。常量值为如 `"worksheet.changed"` 的点名字符串。
+- **订阅**：`@xw.on(event, **options)` 装饰器挂回调（事件传常量如 `xw.events.RUNTIME_STARTUP` 或点名字符串；非法传参直接抛 `XlwingsError`）；handler 签名 `(book: xw.Book, event: xw.Event | None = None)`，两参由运行时注入，可 sync/async；叠多个 `@xw.on` 订阅多事件，可与 `@xw.script` 叠加以支持手动运行（手动运行时 `event` 为 `None`，参数注解建议 `xw.Event | None`）。触发器以 `__xlon__` 属性（`{"event","options"}` 字典列表）附在函数上。
+- **`xw.Event`（frozen dataclass，不可哈希）**：描述触发事件的对象——`name`（归一化事件名）、`sheet`/`address`（合幷事件地址为逗号联合，如 `"B2,B5:B6"`）、`source`（`local`/`remote`）、`count`（合幷的原事件数）、`stale`、`change_type`（如 `worksheet.changed` 的 `range_edited`/`row_inserted`，`comment.changed` 的 `reply_added`）、`before`/`after`（变更前后的值）、`table`/`chart`/`shape`（所属对象名）、`raw`（运行时原始参数）。
+- 与 VBA 事件钩子同构，但订阅在 Python 侧完成、事件名走常量枚举；仍在演进，使用前以 `xlwings/docs/whatsnew.md` 与 `events.py` 源码为准。
 
 **COM 服务器**（`com_server.py`）——VBA↔Python 对象操作协议：
 
