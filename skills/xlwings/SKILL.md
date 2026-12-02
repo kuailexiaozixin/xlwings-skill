@@ -780,7 +780,7 @@ release_tool 分发必须执行 `smoke_test.py --install-dir <安装目录>`，5
 
 **操作 4——UDF 测试**（含 UDF 的项目必须执行）：
 - **xlsm 与 xlam 测试模式不同**：xlam 须先加载加载项再创建测试工作簿
-- **白标 xlam UDF 测试前提（高频坑）**：开发机同时安装标准 xlwings.xlam 和白标 xlam 时，两者 `xlwings` VBA 模块同名冲突，白标 xlam UDF 返回 #NAME?。测试前须在 COM 自动化中禁用标准加载项：
+- **白标 xlam UDF 测试前提（保守做法）**：xlwings 0.37.14 + 白标共存已实机核验无 `#NAME?`（标准 addin 无 `xlwings` 同名模块）；为兼容早期版本，测试前仍可禁用标准加载项：
   ```python
   for a in app.api.AddIns:
       if 'xlwings.xlam' in a.Name and 'myproject' not in a.Name:

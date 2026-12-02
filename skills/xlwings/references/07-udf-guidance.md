@@ -50,11 +50,19 @@ def corr_matrix(df: Annotated[pd.DataFrame, {"index": False, "header": False}]) 
 - **空单元格传入 `None`**：UDF 中须显式判断 `if x is None or x == ''`，否则 `str(None)` 返回 `"None"`。
 - **错误值传播**：输入单元格含 `#N/A` 等错误时，xlwings 传入 `None`（非错误对象），函数内无法区分"空"与"错误"。
 
-### 白标 xlam 与标准 xlwings.xlam 冲突（实测坑）
+### 白标 xlam 与标准 xlwings.xlam 共存（实机核验结论）
 
-- 当目标机同时安装了 xlwings 标准加载项（`xlwings.xlam`，通常在 XLSTART）和白标 xlam 时，两者的 `xlwings` VBA 模块同名，可能导致白标 xlam 的 UDF 返回 `#NAME?`。
-- **解决方案**：分发白标 xlam 时，在安装脚本中检测并提示用户禁用标准 xlwings.xlam；或在白标 xlam 中重命名 xlwings 模块（需同步修改所有内部引用）。
-- 开发机调试时，若 UDF 返回 `#NAME?`，先检查 `文件 → 选项 → 加载项` 中是否同时启用了两个 xlwings 加载项。
+- **实机核验（xlwings 0.37.14 + 白标 announcement_downloader.xlam）**：两者可同时加载，
+  未出现 `#NAME?`；标准 `xlwings.xlam` 的 VBA 模块已重构为 `Main/Config/Utils` 等，
+  **没有** `xlwings` 同名模块；白标 UDF 名为 `announcement_date`/`announcement_type`，
+  与标准 UDF 不重名。`#NAME?` 的前提（模块同名）在当前版本不成立。
+  （证据：olevba 提取两 xlam 模块名对比 + 真实 Excel 双加载 UDF 实测，2026-12-02）
+- **仍需保留的排查项**：早期 xlwings 版本（模块名含 `xlwings`）确实可能发生模块同名冲突；
+  若 UDF 返回 `#NAME?`，仍应先检查是否同时启用了两个 xlwings 加载项，必要时禁用标准
+  `xlwings.xlam` 或重命名白标模块（同步改内部引用）。
+- **另一类独立失败（勿与 `#NAME?` 混淆）**：白标 UDF 调用返回
+  `Could not load xlwings64-<ver>.dll` 字符串，属 UDF 后端 DLL 缺失（XLPy.CallUDF），
+  不是模块冲突——需随包提供匹配位数的 xlwings DLL 或走非 UDF 路径。
 
 ```python
 @xw.func(async_mode='threading')
