@@ -222,6 +222,7 @@
 
 ### 5.1 脚本管线 custom_scripts_call
 
+- **直接调用（v0.37.15 新增）**：`@script` 装饰的函数保持原函数可调用，可在另一个脚本里按普通函数语法 `my_script(book, ...)` 调用（async 用 `await`），参数与返回值同裸函数；无需走 `custom_scripts_call` 的引擎装配（该管线负责按钮触发时的 current_user / book 注入 / 参数强制）。实测通过，依据 `docs/whatsnew.md` v0.37.15 与 `tests/test_custom_scripts_call.py` 的 plain-call 用例。
 - current_user 前置 → 注入书对象（`_inject_value`：**BookAsync 注解 → `value.impl._lazy = True`** 懒加载，见 remote 后端 `Range.raw_value`；Lite 侧含义见 15 号文档 3.7）→ 按参数类型提示强制转换 → 执行 → 返回 book。
 - **book 参数必须恰一个**（`_book_param_hint`：多 Book/BookAsync 注解 → 报错）；`BookAsync` 注解与 `lazy=False` 冲突 → 报错（注解优先，仅与显式 False 矛盾才拒绝）。
 - `script` 装饰器关键词：`include` / `exclude` / `button` / `show_taskpane`；`lazy=` 已弃用 → **`book: xw.BookAsync` 注解**等价（内部统一发 `"lazy"` wire 键）。

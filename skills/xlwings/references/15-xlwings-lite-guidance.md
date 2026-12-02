@@ -373,6 +373,8 @@ def hello_world(book: xw.Book):
 
 **按钮标签**：`@script(name="Run Hello World")` 覆盖按钮显示名；docstring 在 App Mode 渲染为 Markdown 说明（模块/脚本/函数三级均可写 docstring）。
 
+**从 Python 直接调用（v0.37.15 新增）**：`@script` 装饰后函数仍保持原函数可调用——可从另一个脚本里像普通函数那样 `my_script(book, args)` 直接调用（async 脚本用 `await my_script(book, args)`），参数与返回值同裸函数，不必经 `custom_scripts_call`。实测（`udfs_officejs.py` 的 `script` 装饰器，sync/async 各一例）通过；上游依据 `docs/whatsnew.md` v0.37.15 与 `tests/test_custom_scripts_call.py` 的 plain-call 用例。注意这不同于"按钮触发"路径：直接调用时 book 参数由调用方传入，不经引擎注入。
+
 **运行方式**：任务窗格按钮（`@script` 注册）、sheet 按钮（工作簿内插入按钮绑定脚本，`custom-scripts.md` "Running a script via sheet button"）、F5（当前选中脚本）。
 
 **性能两法**（`custom-scripts.md` "Performance"）：
