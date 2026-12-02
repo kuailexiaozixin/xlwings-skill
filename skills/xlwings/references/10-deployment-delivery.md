@@ -168,7 +168,7 @@ xlwings 加载项通过 `xlwings.conf`（PROJECT_NAME 常量决定前缀）配�
 | `RELEASE_EMBED_CODE_MAP` | .py sheet 名 → 文件路径映射 | code embed 模式必需，JSON 格式 |
 | `RELEASE_HIDE_CONFIG_SHEET` | 隐藏配置表 | 分发时设 True |
 | `RELEASE_HIDE_CODE_SHEETS` | 隐藏 .py sheet | code embed 模式分发时设 True |
-| `RELEASE_NO_ADDIN` | 不依赖 xlwings.xlam 加载项 | 分发时设 False（白标 xlam 自带 VBA 模块） |
+| `RELEASE_NO_ADDIN` | True=白标独立运行（不加载标准 xlwings.xlam）；False/空=依赖标准 addin | 白标 xlam 自带引擎模块时分发设 True（本 dist 实测走 WshShell.Run 绕过引擎后此键实际无关）；需标准 addin 协作时保持默认（空） |
 | `USE UDF SERVER` | UDF 服务器 | 本机用 False |
 | `SHOW CONSOLE` | 是否显示控制台 | 分发时设 False（隐藏黑窗） |
 | `LICENSE_KEY` | PRO 许可证 | 自研 code embed 模式不需要（VBA 已移除检查） |
@@ -404,3 +404,71 @@ End If
 - `references/09-testing-debugging-guidance.md`（测试/调试/真机验证基础）
 - `references/06-ribbon-guidance.md`（Ribbon 注入与回调签名）
 - `xlwings/docs/addin.md`、`docs/deployment.md`、`docs/pro/release.md`
+
+## 10.x 场景 C 实机复盘：面板「无响应」根因与两个权威判据（2026-12-02 追加，全部经实机验证）
+
+### 10.x.1 根因：引擎 atexit rmtree 杀死「独立进程面板」
+xlwings 引擎 `runpython_embedded_code` 会把内嵌代码解压到临时目录，并注册
+`atexit.register(shutil.rmtree, temp_dir)`。若面板采用「独立进程 + 立即返回」架构
+（`open_panel()` 里 `Popen` 面板入口后即返回），引擎进程退出时临时目录被删，
+面板子进程正处于 `import src.*` 阶段 → 文件被删 → ImportError → 面板起一半即死，
+用户表现为「点按钮无任何响应/无响应」。
+
+**已验证修复**（实测：引擎命令 exit=0 且 atexit 已触发后，面板仍存活并出真实数据）：
+把 `src/` 复制到 atexit 清理范围之外的稳定目录再 `Popen`，例如：
+
+```python
+stable_root = os.path.join(os.path.expandvars("%LOCALAPPDATA%"),
+                           "<addin_name>", "_panel_code")
+proj_src = os.path.join(PROJ_DIR, "src")
+stable_src = os.path.join(stable_root, "src")
+if os.path.isdir(proj_src):
+    if os.path.isdir(stable_src):
+        shutil.rmtree(stable_src, ignore_errors=True)
+    shutil.copytree(proj_src, stable_src)
+subprocess.Popen([sys.executable, os.path.join(stable_src, "main.py")],
+                 cwd=stable_root, creationflags=subprocess.CREATE_NO_WINDOW)
+```
+
+注意：进程内 webview 阻塞架构（`webview.start()` 阻塞至窗口关闭）不受此影响——
+引擎退出时窗口早已关闭。只有「独立进程面板」架构必须做稳定目录复制。
+
+### 10.x.2 陷阱：sharedStrings `xml:space="preserve"`
+任何**绕过 COM、直接改 XML** 的 reembed/手术脚本，凡 `<si>` 内文本含行首/行尾空白
+（Python 缩进行必然如此），必须写 `<si><t xml:space="preserve">…</t></si>`。
+否则 Excel/win32com 读单元格时剥离行首空白 → 代码去缩进 → 语法错。
+基于 COM（xlwings 写单元格）的 embed 不受影响，Excel 会自动处理。
+
+### 10.x.3 权威判据：win32com 提取，而非 zipfile/ElementTree
+验证内嵌代码完整性时，`zipfile`+`ElementTree` 提取 `.text` 会**保留空白**，
+对被 xml:space 陷阱破坏的工作簿给出**假阳性 PASS**。唯一可信判据是用
+win32com（即 Excel 实际读取路径）提取后 `py_compile`/真实 import——
+`smoke_test.py` 的 [3/5] 检查即此路径，FAIL 时优先怀疑 xml:space 缺失。
+
+### 10.x.4 嵌入映射泄漏防线
+`embed_code.py` 已排除 `dist_release/`、`scripts/`、`delivery/` 目录及
+`*_interpreter.py` 文件名（实机曾发生 `dist_release\rewrite_interpreter.py`
+泄漏进 `RELEASE_EMBED_CODE_MAP`）。自建 reembed 脚本同样必须遵守该排除规则。
+
+### 10.x.5 孪生 myaddin.conf 防回归已进构建管线（已实测）
+白标 xlam 的 VBA `GetConfigFromSheet` 读 `myaddin.conf`，而 Python 引擎读
+`xlwings.conf`。`release_clone.py` 的 `normalize_conf_sheet` 会把前者改名后者，
+导致 VBA 读到空值触发空值门禁 MsgBox（实机第3次报错根因）。
+**修复已固化进构建脚本**：`release_clone.py::write_config` 在写完 `xlwings.conf`
+后，复制一份作为孪生 `myaddin.conf`（内容一致，含 `LICENSE_KEY=noncommercial`）。
+实测（normalize→write_config 全流程）：两表 A1:B3 完全一致、`LICENSE_KEY` 正确。
+关键在于**同步时机必须在 write_config 之后**（否则孪生会停留在改名前旧值）。
+
+### 10.x.6 标准 xlwings 插件与白标插件是两套，勿混（已核实）
+- 标准 addin：`xlwings addin install` 把包内 `xlwings/addin/xlwings.xlam` 复制到
+  用户 `XLSTART`（由 `get_addin_dir(False)` 决定）；这是全局 xlwings 的 RunPython
+  载体，与白标交付物无关。
+- 白标 addin：场景 C 交付物经 `install_release.ps1` 用 `AddIns.Add`+注册表安装到
+  `%LOCALAPPDATA%/<project>/`；其 `uninstall_release.ps1` 仅删 manifest 指定的
+  `workbook`（如 announcement_downloader）匹配项与安装目录，**不会删除标准
+  `xlwings.xlam`**（已核对该脚本删除范围）。
+- 排障：若报告"标准 xlwings 插件消失"，先查 `XLSTART/xlwings.xlam` 是否存在 +
+  注册表 `Add-in Manager` 条目；恢复用 `xlwings addin install`（CLI 报 Successfully
+  installed 即成功）。注意 Excel COM 自动化实例（DispatchEx）默认不加载 XLSTART
+  加载项，验证"是否真的加载"须用真实 Excel 会话，不能用自动化实例的 Workbooks 为空
+  来判定安装失败。

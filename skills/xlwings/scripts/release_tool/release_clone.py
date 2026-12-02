@@ -15,8 +15,8 @@ xlwings release 复刻工具 - release 主命令
 实测关键点（2026-09-08）：
 1. 官方 xlwings.bas 嵌入式分支有 LICENSE_KEY 门禁：LICENSE_KEY 为空时
    弹窗 "Embedded code requires a valid LICENSE_KEY." 并退出。本工具在
-   --embed 时自动写入 LICENSE_KEY=CLONE（占位值，仅用于通过 VBA 门禁；
-   复刻运行时 release_tool.runtime_embedded 不做任何许可校验）。
+   --embed 时自动写入 LICENSE_KEY=noncommercial（xlwings 官方"非商业"键，
+   validate_license 早退放行、置 __pro__=True；任意图形占位值（如旧 CLONE）HMAC 校验失败会使 __pro__=False，嵌入式分支即 raise "Embedded code requires a valid LICENSE_KEY."）。
 2. 白标 xlam 转换来的工作簿配置表名为 myaddin.conf，独立运行时读取的是
    xlwings.conf —— 本工具自动把 myaddin.conf 改名为 xlwings.conf。
 3. embed 必须显式指定源文件（--embed-file），官方按"工作簿所在目录递归
@@ -103,6 +103,14 @@ def write_config(wb, config):
         config_sheet.range((i, 1)).value = k
         config_sheet.range((i, 2)).value = v
     config_sheet["A:A"].autofit()
+    # 防回归（实机第3次报错）：VBA GetConfigFromSheet 读的是 myaddin.conf，
+    # 而 Python 引擎读 xlwings.conf。配置写完后同步孪生表，保证两者一致，
+    # 否则 VBA 读到旧值/空值 → 空值门禁 MsgBox 弹窗。
+    if "myaddin.conf" in wb.sheet_names:
+        wb.sheets["myaddin.conf"].delete()
+    twin = config_sheet.copy(after=config_sheet)
+    twin.name = "myaddin.conf"
+    log("  [OK] 已同步孪生 myaddin.conf（VBA 门禁所需，与 xlwings.conf 一致）")
     return config_sheet
 
 
@@ -238,9 +246,9 @@ def main():
             "Interpreter_Win": args.interpreter,
             # 嵌入模式下 PYTHONPATH 指向开发机路径毫无意义（目标机不存在），不写入
             "PYTHONPATH": None if args.embed else args.proj_dir,
-            # 嵌入模式必须写入占位 LICENSE_KEY 以通过 xlwings.bas 的 VBA 门禁
-            # （官方分支：LICENSE_KEY 为空 → 弹窗退出，嵌入式命令根本不会被改写）
-            "LICENSE_KEY": "CLONE" if args.embed else None,
+            # 嵌入模式写入 LICENSE_KEY：既过 VBA 空值门禁，又须让随包 xlwings 的
+            # validate_license 通过以置 __pro__=True（否则 UDF 嵌入式路径即 raise "Embedded code requires a valid LICENSE_KEY."）。
+            "LICENSE_KEY": "noncommercial" if args.embed else None,
             # 强制关闭 UDF 服务器模式：用户级全局配置（~/.xlwings/xlwings.conf）可能
             # 写了 USE UDF SERVER=True，那会让 RunPython 走 XLPy COM 服务器分支；
             # 便携运行时通常没有 xlwings32-*.dll → Err.Raise 1000 模态框挂死。

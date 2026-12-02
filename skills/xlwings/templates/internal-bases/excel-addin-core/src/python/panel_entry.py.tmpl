@@ -28,8 +28,19 @@ def find_free_port():
 def open_panel():
     """RunPython 入口：启动面板子进程"""
     port = find_free_port()
-    wb = xw.Book.caller()
-    workbook_name = wb.name
+    # 门禁3兜底：无 caller 上下文（RunPython 直接拉起）时 Book.caller() 会抛
+    # LicenseError/UnableToFindCaller，必须 try/except 兜底，否则面板静默崩
+    try:
+        wb = xw.Book.caller()
+        workbook_name = wb.name
+    except Exception:
+        workbook_name = ''
+
+    # 注意（第7次实机教训）：若把面板改成「独立进程 + 立即返回」架构，
+    # 引擎 runpython_embedded_code 退出时会 atexit rmtree 临时解压目录，
+    # 面板子进程 import 期间源码被删会导致起一半即死（用户看到无响应）。
+    # 该架构必须先把 src/ 复制到 atexit 范围外的稳定目录再 Popen；
+    # 本模板为「进程内 webview 阻塞直到窗口关闭」架构，无此问题。
 
     # 启动 uvicorn 子进程（必须 subprocess，禁止 threading）
     proc = subprocess.Popen(

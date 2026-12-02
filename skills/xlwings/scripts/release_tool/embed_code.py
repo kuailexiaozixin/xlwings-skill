@@ -24,11 +24,15 @@ def code_embed(wb, source_files=None, single_file=None, hide=False):
     elif source_files is None:
         # 递归查找 .py 文件，但排除非业务目录
         EXCLUDE_DIRS = {'tests', 'dist', 'dist_release', '__pycache__', '.venv',
-                        'runtime', 'site-packages', 'Lib', 'build', '.pytest_cache'}
+                        'runtime', 'site-packages', 'Lib', 'build', '.pytest_cache',
+                        'scripts', 'delivery'}
+        # P1-6：工具/解释器脚本（如 rewrite_interpreter.py）属交付工具链，
+        # 实测曾泄漏进 RELEASE_EMBED_CODE_MAP，必须按文件名再排除一层
         all_files = list(Path(wb.fullname).resolve().parent.rglob("*.py"))
         source_files = [
             f for f in all_files
             if not any(part in EXCLUDE_DIRS for part in f.parts)
+            and not f.name.endswith('_interpreter.py')
         ]
     else:
         source_files = [Path(f) for f in source_files]
