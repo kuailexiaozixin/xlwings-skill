@@ -24,7 +24,15 @@ INTERP_RE = re.compile(r"<t[^>]*>([^<]*python\.exe[^<]*)</t>", re.IGNORECASE)
 
 
 def find_old_paths(ss_text):
-    return sorted({m.group(1) for m in INTERP_RE.finditer(ss_text)})
+    # 仅接受“裸的绝对 Windows 路径”（盘符开头、以 python.exe 结尾）形态的解释器路径。
+    # 不能匹配内嵌 .py 源码里偶然出现的 “python.exe” 字样——例如本文件若被
+    # embed_code.py 误嵌入 xlam（违反 6.5.10 铁律 5），其源码行也会进 sharedStrings，
+    # 安装期改写会误伤业务代码。用 fullmatch 约束为裸路径，只命中真正的解释器占位。
+    found = {m.group(1).strip() for m in INTERP_RE.finditer(ss_text)}
+    return sorted(
+        p for p in found
+        if re.fullmatch(r"[A-Za-z]:[\\/].*python\.exe", p, re.IGNORECASE)
+    )
 
 
 def main():

@@ -77,7 +77,7 @@ license: MIT
 | `templates/` | 代码模板（VBA 模块、Ribbon XML、Python 桥接、UDF、面板入口、测试、安装脚本） | 编码阶段直接复制使用 |
 | `scripts/` | 可执行脚本（门禁 12 个、构建脚本、配置激活、路由校验、release_tool 分发工具链） | 工作流各步门禁与构建时调用 |
 | `docs/` | 坑点沉淀（`troubleshooting.md`，持续追加）与 Python/面板专项排查（`troubleshooting-python.md`） | 遇到问题时查阅 |
-| `dist/` | 示例交付物（myaddin.xlam + 安装脚本） | 参考交付文件夹结构 |
+| `dist/` | 场景 C 验证通过的交付物（announcement_downloader.xlam + 一键安装/卸载 + Ribbon 回注 + rewrite_interpreter + smoke_test + 安装说明；`runtime/` 为构建产物、按需生成不入库） | 自研 release_tool 分发时参考/复用 |
 | `xlwings/` | xlwings 官方源码与文档（离线查阅）。目录名不含版本号，跟踪 `xlwings/xlwings` 的 main 分支，当前快照 commit 与最新正式版见 `manifest.json` 与 `SYNCLOG.md` | API 查证时读取 |
 | `../VBA-Docs/` | 微软 VBA 官方文档（离线查阅） | VBA 编码时查证 |
 | `examples/` | 官方示例与演示项目 | 学习与参考时读取 |

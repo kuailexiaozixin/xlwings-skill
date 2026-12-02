@@ -155,9 +155,14 @@ def install_dependencies(target_dir, req_file, use_uv=True):
             uv_path = find_uv()
             if uv_path:
                 print(f"  [INFO] 使用 uv 安装依赖（{uv_path}）")
+                # 关键（P1-10 修复）：用 --python 钉住“目标 runtime 的解释器”，
+                # 让 uv 按该解释器的 ABI（如 cp313）挑选 numpy/pywin32 等 C 扩展 wheel。
+                # 否则 uv 会按默认解释器（可能是 cp312）解析，导致原生 DLL 与 runtime
+                # 版本不匹配（如 pythoncom312.dll 装进 3.13 runtime → import win32com 报 DLL load failed）。
                 cmd = [
                     uv_path, "pip", "install",
                     "-r", temp_req,
+                    "--python", python_exe,
                     "--target", site_packages,
                     "--no-cache",
                 ]
@@ -513,6 +518,7 @@ import site
                         "opencv-python": "cv2",
                         "scikit-learn": "sklearn",
                         "pywin32": "win32com",
+                        "pywebview": "webview",  # P1-11 修复：包名 pywebview 的导入名是 webview
                     }
                     extra.append(import_map.get(pkg, pkg))
 

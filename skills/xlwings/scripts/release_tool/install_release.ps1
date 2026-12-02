@@ -48,8 +48,8 @@ if (-not (Test-Path $SourceDir -PathType Container)) {
 }
 
 if (-not $Workbook) {
-    # 关键：不用 -Include（PowerShell 已知问题：-Include 需路径末尾 \* 或 -Recurse 才生效）
-    # 改用 Where-Object 按扩展名过滤，支持 .xlsm 和 .xlam
+    # Key: don't use -Include (PowerShell quirk: -Include needs trailing \* or -Recurse)
+    # Use Where-Object to filter by extension instead (supports .xlsm and .xlam)
     $wbFile = Get-ChildItem -Path $SourceDir -File |
               Where-Object { $_.Extension -eq '.xlsm' -or $_.Extension -eq '.xlam' } |
               Select-Object -First 1
@@ -70,7 +70,7 @@ if (-not $runtime) {
 Write-Step ("Workbook : " + $Workbook)
 Write-Step ("Runtime  : " + $runtime.Name)
 
-# --- 2b. 终止占用旧安装目录的进程（防止 DLL 被占用导致删除失败）------------
+# --- 2b. Kill procs holding the old install dir (prevents 'DLL in use' on delete)
 $oldInstallDir = Join-Path $env:LOCALAPPDATA $baseName
 if (Test-Path $oldInstallDir) {
     $lockedProcs = @()
@@ -82,7 +82,7 @@ if (Test-Path $oldInstallDir) {
         } catch {}
     }
     Get-Process -Name EXCEL -ErrorAction SilentlyContinue | ForEach-Object {
-        # Excel 可能加载了旧 xlam，占用文件
+        # Excel may have loaded the old xlam, locking the file
         $lockedProcs += $_
     }
     if ($lockedProcs.Count -gt 0) {
@@ -113,10 +113,10 @@ if ($InPlace) {
     if (Test-Path $destRuntime) {
         Remove-Item -Path $destRuntime -Recurse -Force
     }
-    # 用 robocopy 代替 Copy-Item：runtime 中可能有超过 260 字符的长路径，
-    # Copy-Item 会报 DirectoryNotFoundError，robocopy 原生支持长路径
-    # 注意：robocopy 退出码 0-7 均为成功（1=有文件被复制），必须临时关闭
-    # $ErrorActionPreference='Stop'，否则非零退出码会被当作错误抛出
+    # Use robocopy instead of Copy-Item: runtime may have >260-char paths that
+    # make Copy-Item throw DirectoryNotFoundError; robocopy handles long paths natively
+    # Note: robocopy exit codes 0-7 are all SUCCESS (1 = files copied); temporarily
+    # drop $ErrorActionPreference='Stop' or a nonzero exit is treated as an error
     $oldEAP = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     & robocopy $runtime.FullName $destRuntime /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
@@ -126,8 +126,8 @@ if ($InPlace) {
         throw "robocopy failed with exit code $robocopyExit"
     }
 
-    # 复制 Python 源码（入口模块 + src/ 包）
-    # 当 RELEASE_EMBED_CODE=False 时，xlwings 通过 PYTHONPATH 查找外部源码
+    # Copy Python source (entry module + src/ package)
+    # When RELEASE_EMBED_CODE=False, xlwings finds external source via PYTHONPATH
     $entryModule = Join-Path $SourceDir "$baseName.py"
     if (Test-Path $entryModule) {
         Copy-Item -Path $entryModule -Destination $InstallDir -Force
@@ -155,8 +155,8 @@ if (-not $InPlace) {
     $rewritePy = Join-Path $SourceDir 'rewrite_interpreter.py'
     if (Test-Path $rewritePy) {
         Write-Step "Rewriting Interpreter_Win inside installed workbook..."
-        # rewrite_interpreter.py 接受位置参数：<xlam_path> <new_interpreter_path>
-        & "$installedPython" "$rewritePy" "$installedWorkbook" "$installedPython"
+        # rewrite_interpreter.py takes required argparse args: -x <xlam> -i <interpreter> (no positional)
+        & "$installedPython" "$rewritePy" -x "$installedWorkbook" -i "$installedPython"
         if ($LASTEXITCODE -ne 0) {
             Write-Warn2 "Interpreter rewrite reported a problem - check output above"
         } else {
@@ -167,7 +167,7 @@ if (-not $InPlace) {
         Write-Warn2 "The workbook may still point to the builder machine path."
     }
     
-    # 4b. 统一修复配置表（PYTHONPATH 正斜杠 + RELEASE_EMBED_CODE 保持 + 空值修复）
+    # 4b. Normalize config sheet (PYTHONPATH forward slashes, keep RELEASE_EMBED_CODE, fill empties)
     Write-Step "Fixing config sheet (PYTHONPATH, RELEASE_EMBED_CODE, empty values)..."
     $pythonpathPosix = $InstallDir.Replace('\', '/')
     $configFixCmd = @"
@@ -189,7 +189,7 @@ for sht in wb.Worksheets:
                     if sht.Cells(i, 2).Value in (None, ''):
                         sht.Cells(i, 2).Value = 'False'
                 elif key_str == 'RELEASE_EMBED_CODE':
-                    # 保持原值（True=code embed 模式, False=PYTHONPATH 模式）
+                    # keep original value (True=code embed mode, False=PYTHONPATH mode)
                     pass
 wb.Save()
 wb.Close(SaveChanges=False)
@@ -199,13 +199,45 @@ print('Config sheet fixed')
     & "$installedPython" -c $configFixCmd $installedWorkbook $pythonpathPosix 2>&1
     Write-Ok "Config sheet fixed (PYTHONPATH forward slashes, empty values filled)"
     
-    # 4c. 修改 PROJECT_NAME 为 xlwings（确保 VBA 能找到 xlwings.conf 配置表）
+    # 4c. Set PROJECT_NAME to xlwings (so VBA can find the xlwings.conf sheet)
     Write-Step "Setting PROJECT_NAME to 'xlwings'..."
-    $projNameCmd = "import win32com.client,sys;excel=win32com.client.Dispatch('Excel.Application');excel.Visible=False;excel.DisplayAlerts=False;wb=excel.Workbooks.Open(sys.argv[1]);[comp.CodeModule.ReplaceLine(i+1,line.replace('myaddin','xlwings')) for comp in wb.VBProject.VBComponents if comp.Name=='xlwings' for i,line in enumerate(comp.CodeModule.Lines(1,comp.CodeModule.CountOfLines).split(chr(10))) if 'Public Const PROJECT_NAME' in line];wb.Save();wb.Close(SaveChanges=False);excel.Quit();print('PROJECT_NAME set to xlwings')"
+    $projNameCmd = @"
+import win32com.client, sys
+excel = win32com.client.Dispatch('Excel.Application')
+# COM guard: Dispatch may reuse a half-exited Excel; on a zombied late-bound
+# instance setting Visible/DisplayAlerts raises 'can not be set'. Not fatal.
+try:
+    excel.Visible = False
+except Exception:
+    pass
+try:
+    excel.DisplayAlerts = False
+except Exception:
+    pass
+wb = excel.Workbooks.Open(sys.argv[1])
+for comp in wb.VBProject.VBComponents:
+    if comp.Name == 'xlwings':
+        lines = comp.CodeModule.Lines(1, comp.CodeModule.CountOfLines).split(chr(10))
+        for i, line in enumerate(lines):
+            if 'Public Const PROJECT_NAME' in line:
+                comp.CodeModule.ReplaceLine(i + 1, line.replace('myaddin', 'xlwings'))
+wb.Save()
+wb.Close(SaveChanges=False)
+excel.Quit()
+print('PROJECT_NAME set to xlwings')
+"@
+    $oldEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     & "$installedPython" -c $projNameCmd $installedWorkbook 2>&1
-    Write-Ok "PROJECT_NAME set to 'xlwings'"
+    $projExit = $LASTEXITCODE
+    $ErrorActionPreference = $oldEAP
+    if ($projExit -ne 0) {
+        Write-Warn2 "PROJECT_NAME rewrite reported a problem - add-in may stay 'myaddin'; see output above"
+    } else {
+        Write-Ok "PROJECT_NAME set to 'xlwings'"
+    }
     
-    # 4d. Ribbon 回注（COM 保存会破坏 customUI 注册，必须自动执行）
+    # 4d. Reinject Ribbon (a COM save breaks the customUI registration; must auto-run)
     $reinjectPy = Join-Path $SourceDir 'reinject_ribbon_after_com_save.py'
     if (Test-Path $reinjectPy) {
         Write-Step "Reinjecting Ribbon customUI (COM save protection)..."
@@ -261,8 +293,8 @@ if (-not $NoTrust) {
 }
 
 # --- 6. Register as Excel add-in (registry via COM) ---------------------------
-# release_tool 路线：通过 Excel COM 对象注册加载项（自动处理 Add-in Manager + OPEN 项）
-# 不使用 XLSTART（那是另一条独立分发路线）
+# release_tool path: register add-in via Excel COM object (handles Add-in Manager + OPEN registry)
+# Do NOT use XLSTART (that's a separate distribution path)
 $addinRegistered = $false
 $registryVersion = ''
 if (-not $NoAddinRegister) {
@@ -272,7 +304,7 @@ if (-not $NoAddinRegister) {
         $excel.Visible = $false
         $excel.DisplayAlerts = $false
         
-        # AddIns.Add 会自动在注册表中注册加载项
+        # AddIns.Add auto-registers the add-in in the registry
         $addin = $excel.AddIns.Add($installedWorkbook, $false)
         $addin.Installed = $true
         
@@ -289,7 +321,7 @@ if (-not $NoAddinRegister) {
         Write-Warn2 ("COM registration failed: " + $_.Exception.Message)
         Write-Warn2 "Falling back to manual registry registration..."
         
-        # 回退：手动注册表注册
+        # Fallback: manual registry registration
         $excelVer = '16.0'
         $addinKey = "HKCU:\Software\Microsoft\Office\$excelVer\Excel\Add-in Manager"
         if (-not (Test-Path $addinKey)) { New-Item -Path $addinKey -Force | Out-Null }

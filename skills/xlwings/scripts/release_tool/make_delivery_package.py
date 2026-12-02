@@ -9,6 +9,7 @@ What goes into the package:
     - the released .xlsm / .xlam
     - the portable runtime folder (contains python.exe)
     - installer pair:  install_release.bat/.ps1 + rewrite_interpreter.py
+                         + reinject_ribbon_after_com_save.py
     - uninstaller pair: uninstall_release.bat/.ps1
     - docs: any *.txt in the dist folder (e.g. 安装说明.txt)
 
@@ -31,6 +32,7 @@ INSTALLER_FILES = [
     "install_release.bat", "install_release.ps1",
     "uninstall_release.bat", "uninstall_release.ps1",
     "rewrite_interpreter.py",
+    "reinject_ribbon_after_com_save.py",
 ]
 INSTALLER_SRC = Path(__file__).parent
 

@@ -1,30 +1,68 @@
-myaddin 插件安装说明
+公告下载器（巨潮资讯 cninfo）· 场景 C 自包含交付 · 安装说明
+================================================================
 
-一、文件说明
-1. myaddin.xlam
-   Excel/WPS 加载项主文件。
-2. install_excel_myaddin.bat / uninstall_excel_myaddin.bat
-   只对 Microsoft Excel 写入或移除加载项注册，不影响 WPS 表格。
-3. install_wps_myaddin.bat / uninstall_wps_myaddin.bat
-   只对 WPS 表格写入或移除加载项注册，不影响 Microsoft Excel。
-4. scripts\
-   存放实际执行的 PowerShell 安装/卸载脚本，通常不需要手动打开编辑。
+【形态】
+本加载项为 xlwings 场景 C（VBA 加载项 + 便携运行时）自包含交付：
+  · 运行所需 Python 已内置在 runtime/ 目录，目标机器【无需安装 Python】
+  · Python 业务代码以 code-embed 形式嵌入 xlam 隐藏工作表，单文件即完整
+  · 已移除官方 PRO 的许可证检查（自研 release_tool），安装与运行【无 LICENSE 提示】
 
-二、安装步骤
-1. 保持 dist 文件夹结构完整，不要单独移动 myaddin.xlam 或 scripts 文件夹。
-2. 如果只是临时使用，可直接双击 myaddin.xlam，或右键选择 Excel/WPS 打开该加载项。
-3. 只想在 Excel 生效时，双击 install_excel_myaddin.bat。
-4. 只想在 WPS 表格生效时，双击 install_wps_myaddin.bat。
-5. 安装前请先关闭对应宿主，安装完成后重新打开。
+【文件清单】
+  announcement_downloader.xlam    加载项（含 Ribbon 按钮 + 内置引擎 + 嵌入代码）
+  runtime/                        便携 Python 运行时（含 python.exe 与全部依赖）
+  install_release.bat / .ps1      一键安装（复制 + 重写解释器路径 + Ribbon 回注 + 受信位置 + 桌面快捷方式）
+  uninstall_release.bat / .ps1    一键卸载（逐项回收安装器写过的内容，移入回收站）
+  rewrite_interpreter.py          安装期重写 Interpreter_Win 指向内置运行时（zip 手术，保 Ribbon）
+  reinject_ribbon_after_com_save.py  COM 保存后 Ribbon 回注
+  smoke_test.py                   安装后 5 项冒烟自检（可选，用于验证安装）
 
-三、卸载步骤
-1. 关闭对应宿主程序。
-2. Excel 版本运行 uninstall_excel_myaddin.bat。
-3. WPS 版本运行 uninstall_wps_myaddin.bat。
-4. 重新打开对应宿主，确认插件入口已移除。
+【前提条件】
+  · Microsoft Excel 2016 及以上 / Microsoft 365
+  · WebView2 Runtime（Windows 10/11 通常已内置；缺失时面板窗口可能白屏）
+  · 网络可访问巨潮资讯 API（http://www.cninfo.com.cn）
+  · 无需 Python，无需 xlwings 环境（运行时随包自带）
 
-四、常见说明
-1. 若系统提示脚本权限问题，请优先使用 bat 文件启动，不要直接双击 ps1。
-2. 各安装脚本只修改对应宿主的注册机制，适合同时安装 Microsoft Office 与 WPS Office 的场景。
-3. 如果你要把插件发给别人，请将整个 dist 文件夹一起打包分发。
-4. 已安装后不要随意移动 myaddin.xlam 或 scripts 文件夹；如果换了位置，建议重新运行对应安装脚本。
+【安装步骤】
+  1. 关闭 Excel
+  2. 将本文件夹放到任意目录（路径不含中文与空格为佳）
+  3. 双击 install_release.bat
+     （或 PowerShell： Set-ExecutionPolicy Bypass -Scope Process; .\install_release.ps1 ）
+  4. 重新打开 Excel，功能区出现「公告下载」选项卡即成功
+
+【使用说明】
+  · 启动：Excel 功能区「公告下载」→「公告查询」按钮 → 弹出桌面面板（约 900x600）
+  · 面板内按日期/类型筛选公告，选择后点击下载，文件保存到指定目录
+  · 关闭：直接关闭面板窗口即可（后台 HTTP 服务随之终止）
+
+【卸载步骤】
+  1. 关闭 Excel
+  2. 双击 uninstall_release.bat
+  3. 重新打开 Excel，「公告下载」选项卡消失即卸载完成
+  4. 安装目录可删除（安装器写过的受信位置、桌面快捷方式等已逐项回收）
+
+【常见问题】
+  Q: 打开 Excel 仍弹「是否启用宏」？
+  A: 受信位置未生效。重跑 install_release.bat；或检查
+     HKCU\Software\Microsoft\Office\16.0\Excel\Security\Trusted Locations
+     是否含安装目录（Options=12）。
+  Q: 点击按钮无反应？
+  A: 运行 smoke_test.py --install-dir <安装目录> 自检；确认 runtime/python.exe 存在，
+     且面板依赖（pywebview/fasthtml/uvicorn/xlwings）随包完整。
+  Q: 面板窗口白屏 / 按钮无响应？
+  A: 缺 WebView2 Runtime。安装后重启 Excel：
+     https://developer.microsoft.com/microsoft-edge/webview2/
+  Q: 提示「无法打开两个同名工作簿」？
+  A: 旧注册残留。先跑 uninstall_release.bat 清理，再重装。
+  Q: 面板 HTTP 服务未启动？
+  A: 检查端口 8765 是否被占用（任务管理器结束占用进程）。
+
+【架构说明（开发者）】
+  标准执行路径（本交付采用）：
+    Ribbon → RunPython → 引擎激活内置运行时 → 嵌入代码 announcement_downloader.py
+    → 子进程 src/main.py → FastHTTP:8765 + pywebview 窗口
+  配置表：Interpreter_Win 由 install_release.ps1 安装期改写为 runtime/python.exe；
+  RELEASE_EMBED_CODE=1（代码嵌入）；USE UDF SERVER=0。
+
+  降级路径（当本机 Excel 引擎 RunPython 链路不可用时，如 XLPy COM 激活失败 /
+  ExecuteWindows 引号嵌套）：可改由 VBA 用 WshShell.Run 直接调用内置运行时 python.exe
+  拉起面板，绕过引擎。该降级方案详见技能 references（WshShell 降级路径章节）。
