@@ -472,3 +472,30 @@ win32com（即 Excel 实际读取路径）提取后 `py_compile`/真实 import�
   installed 即成功）。注意 Excel COM 自动化实例（DispatchEx）默认不加载 XLSTART
   加载项，验证"是否真的加载"须用真实 Excel 会话，不能用自动化实例的 Workbooks 为空
   来判定安装失败。
+
+### 10.x.7 引擎不可用时的降级：WshShell.Run 直调运行时（验证边界已注明）
+场景 C 首选触发是引擎 `RunPython`（VBA `RunPython` → 内置运行时 → 嵌入代码）。
+当目标机 Excel 的 `RunPython` 链路不可用（实测过的诱因：XLPy COM 激活失败、
+`ExecuteWindows` 引号嵌套、无 caller 上下文导致引擎静默崩），可用 VBA
+`WshShell.Run` 直接调内置 `runtime\python.exe` 拉面板，绕过引擎。
+
+**已验证范围（务必区分，不可混用）**：该方案在早期 delivery 路线（系统 Python +
+`xlwings_run_entry.py`）经 Gate L 实机验证 PASS：xlam 自动加载、VBA 编译、
+入口脚本解析 `--wb`、面板 `HTTP:8765` 均通过（证据见 `xlwings-dist-诊断报告.md` §10.3/§10.4）。
+在当前 code-embed 便携运行时路线，它是**降级预案**——首选仍是引擎 `RunPython`；
+两条路线的触发参数不同，不要把 delivery 版的 `xlwings_run_entry.py` 调用直接
+套到 code-embed 包上。
+
+**调用链（delivery 版，已验证）**：
+```
+Ribbon → VBA RunMain → WScript.Shell.Run
+  → python -B xlwings_run_entry.py --wb=<name> --from_xl=1 --app=<excel.exe> --hwnd=<hwnd>
+  → subprocess.Popen([python, src/main.py, --workbook, name])
+  → src/main.py: FastHTTP :8765 + pywebview 面板
+```
+**优势**：不经 `cmd /C`（无引号嵌套）、不经 `ExecuteWindows` 的 PYTHONPATH 转义、
+不依赖 XLPy COM 激活（`ShellExecute→CreateProcess` 直接起进程）。
+
+**注意**：安装说明里"详细章节在本技能"的引用由本节兑现；若目标机引擎可用，
+无需启用降级。无头 COM 自动化（DispatchEx）实例默认不加载 XLSTART 加载项、
+调 `RunPython` 会卡模态框——这是验证环境限制，不是降级方案失效。
