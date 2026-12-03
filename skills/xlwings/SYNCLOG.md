@@ -164,3 +164,6 @@
 > 2026-12-01 同步审计（三线复核 PASS）：`xlwings` 主仓 `c589be9`→`7fd2f7a`（增量 9 改）——PR #2806 lifecycle-events：**新模块 `xlwings/xlwings/events.py`（`class Event`/`def on`）与核心 API `xw.on`/`xw.Event`/`xw.events`**，事件常量覆盖 workbook/worksheet/table（含 `xw.Worksheet.changed` 与变更字段）及 chart/shape（`xw.Event.chart`/`xw.Event.shape`）；PR #2807 修复 selection 方法 OverflowError（bug 修复级）。自研文档落点：`references/13` §二对象模型段后新增"生命周期事件系统"段（文件名+符号名指位，无计数）。其余 18 源无更新。同步遗留 1 个 `.old-*` 备份已移入回收站（脚本层回收方案仍待实施）。
 > 2026-12-01 订正：昨日随 v1.0.27 发布的 `references/13` "生命周期事件系统"段系依据 commit message 撰写，与 `events.py` 源码核对后发现两处不准确——① 事件常量在 **`xw.events` 模块**（dot 命名字符串），`xw.Event` 并非常量容器而是描述触发事件的 frozen dataclass（`name`/`sheet`/`address`/`count`/`stale`/`change_type`/`before`/`after`/`table`/`chart`/`shape`/`raw`）；② 不存在 `xw.Worksheet.changed` 对象属性之说（`worksheet.changed` 是事件名常量）。已按源码重写该段（含 `@xw.on` 签名、handler 注入约定、`__xlon__` 触发器机制、全部事件常量清单）。教训：新 API 语义必须对照源码而非 commit message 定稿。
 | 2026-12-02 | `xlwings` | incremental（5 处变更） | `fb667a0` | 463 个文件 |
+| 2026-12-03 | `xlwings` | codeload | `e937914` | 463 个文件 |
+| 2026-12-03 | `xlwings-server` | incremental（22 处变更） | `fcd8494` | 432 个文件 |
+| 2026-12-03 | `xlwings-lite` | web(新图 0) | `1.0.0.116` | 38 页 / 81 文件 |
