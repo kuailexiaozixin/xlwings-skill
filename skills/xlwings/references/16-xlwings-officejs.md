@@ -297,6 +297,7 @@
   - **要求集兼容评估**——Office.js requirement-sets 矩阵是版本兼容评估的权威依据，与阶段九能力时间线对照使用。
 - **能力时间线**（`docs/whatsnew.md`，演进即"哪些能力是哪一版才有"）：
   - Office.js 支持随 PRO 引入，逐步覆盖：值转换 → 自定义函数 → 流式函数 → 对象句柄 → 脚本（WithScript）→ 动态数组/volatile/枚举 → App Mode 表单；
+  - v0.37.16：`app.alert()` 扩展到 Lite（不等待按钮）；`await app.alert_async()` 为 Lite 专属并等待按钮返回。实测签名/参数校验/Lite-only 守卫与源码一致（`xlwings/main.py`、`pro/_xlremote.py`）；Server/桌面端 `alert_async` 会报仅 Lite 支持，勿在 Office.js 通道调用。
   - 版本差异直接影响引擎分支：`runtime < 1.4` 的裸值降级、Pyodide ≥ 0.28 的 JsNull 哨兵——升级 Excel/Office.js runtime 前先对照此时间线评估兼容面。
 - **桌面端 `book.officejs()` 通道（上游 officejs-slice 切片引入，与网页端引擎互补）**：桌面版 Book 经 `xlwings/xlwings/main.py` 的 `Book.officejs()` 暴露 Office.js 会话（`.api` 代理解析、嵌套集合 load、RequestContext 快照保持）；配套异常类 `xw.OfficeJsError` 与 `OfficeJsWriteWithheld`（Wingman dry run 扣留写入时抛出，见 `xlwings/xlwings/__init__.py`），并在 `isNullObject` 可用时机上有明确语义。该面仍在快速演进，使用前以 `xlwings/docs/whatsnew.md` 与源码为准。
 

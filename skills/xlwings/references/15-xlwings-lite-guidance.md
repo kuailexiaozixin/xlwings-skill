@@ -104,6 +104,8 @@ Lite 提供六类核心能力（`index.md` "What you can do"，各自详展于�
 | **Web API 访问** | `httpx` 等 | 浏览器内发 HTTP 请求拉外部 API 数据 | 浏览器 fetch 通道（`web-requests.md`） |
 | **App Mode** | Ctrl+Shift+M | 隐藏代码编辑器、脚本按钮化、自动生成表单字段，工作簿变成终端用户应用 | 加载项 UI 层（`app-mode.md`） |
 
+**用户交互弹窗（v0.37.16 新增）**：`app.alert(prompt, title=None, buttons='ok', mode=None, callback=None)` 现在在 Lite 可用（不等待按钮）；`await app.alert_async(...)` 为 Lite 专属，等待用户点击并返回小写按钮值（`"ok"`/`"cancel"`/`"yes"`/`"no"`）。`buttons` 合法值 `ok`/`ok_cancel`/`yes_no`/`yes_no_cancel`、`mode` 为 `info`/`critical`，`main.py::_check_alert_args` 会对非法值抛 `ValueError`。源码实测（v0.37.16 快照）：签名如上、合法组合通过、非法按钮/模式报 `ValueError`、`pro/_xlremote.py` 含 "App.alert_async() is only supported in xlwings Lite" 守卫。依据 `docs/whatsnew.md` v0.37.16。
+
 **开发者体验**（`index.md` "Developer experience"）：VS Code 内核编辑器（快捷键/自动补全/输出窗格）、内置 pytest 运行器、个人模块（跨工作簿共享代码，类似 `Personal.xlsb`，可用 Git 管理）、Wingman AI 助手与编码智能体（`wingman.md`/`beta.md`，可直接改写工作簿并生成可复用 Python）。
 
 ### 1.3 适用场景与边界
