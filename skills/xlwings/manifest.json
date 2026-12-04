@@ -29,8 +29,8 @@
       "llms_url": "https://lite.xlwings.org/llms-full.txt",
       "index_url": "https://lite.xlwings.org/llms.txt",
       "pinned_version": "1.0.0.116",
-      "pinned_full_sha": "6ca5d6d44923840746361400488c22e87c8198659a0bd23aeb477f4c45d94da1",
-      "last_synced": "2026-12-03",
+      "pinned_full_sha": "5684f14c9f4b7de38b8a7f7ec6ebe4fc6fddfd52ab8029037d36711179e12e81",
+      "last_synced": "2026-12-04",
       "pinned_pages": [
         "about.md",
         "app-mode.md",
@@ -71,7 +71,7 @@
         "web-requests.md",
         "wingman.md"
       ],
-      "pinned_local_sha256": "2f7f5aa7586d679453899a53b6968525340ad9c5d030c83231088a90b41b6da2"
+      "pinned_local_sha256": "553fd6162753b276373ac69eeeedef07eca2a8466c7c31bf20434eef86a171c7"
     },
     {
       "id": "xlwings-sqlookup",
