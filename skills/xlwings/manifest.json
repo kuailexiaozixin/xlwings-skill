@@ -16,8 +16,8 @@
       "repo": "xlwings/xlwings-server",
       "ref": "main",
       "subpath": "",
-      "pinned_sha": "fcd8494515fb2ae7fda1608ef77da522b191fb20",
-      "last_synced": "2026-12-03"
+      "pinned_sha": "bcc37fdac34e6997f99cd4a4f5aeb61abdb7a739",
+      "last_synced": "2026-12-09"
     },
     {
       "id": "xlwings-lite",
@@ -28,9 +28,9 @@
       "base_url": "https://lite.xlwings.org/",
       "llms_url": "https://lite.xlwings.org/llms-full.txt",
       "index_url": "https://lite.xlwings.org/llms.txt",
-      "pinned_version": "1.0.0.116",
-      "pinned_full_sha": "5684f14c9f4b7de38b8a7f7ec6ebe4fc6fddfd52ab8029037d36711179e12e81",
-      "last_synced": "2026-12-04",
+      "pinned_version": "1.0.0.119",
+      "pinned_full_sha": "916ef9a476549a4aa47af5a260db21ad9468b7fdb3fff7a86e84c4476f2ec353",
+      "last_synced": "2026-12-09",
       "pinned_pages": [
         "about.md",
         "app-mode.md",
@@ -46,6 +46,7 @@
         "custom-functions.md",
         "custom-scripts.md",
         "databases.md",
+        "debugging.md",
         "dependencies.md",
         "editor.md",
         "environment-variables.md",
@@ -71,7 +72,7 @@
         "web-requests.md",
         "wingman.md"
       ],
-      "pinned_local_sha256": "553fd6162753b276373ac69eeeedef07eca2a8466c7c31bf20434eef86a171c7"
+      "pinned_local_sha256": "6c6b5f0eee346a3b5c43494499bae82f2ca0e0800ffa7808bd20b4cd7e1a02b0"
     },
     {
       "id": "xlwings-sqlookup",

@@ -168,3 +168,9 @@
 | 2026-12-03 | `xlwings-server` | incremental（22 处变更） | `fcd8494` | 432 个文件 |
 | 2026-12-03 | `xlwings-lite` | web(新图 0) | `1.0.0.116` | 38 页 / 81 文件 |
 | 2026-12-04 | `xlwings-lite` | web(新图 0) | `1.0.0.116` | 38 页 / 81 文件 |
+| 2026-12-09 | `xlwings-server` | codeload | `bcc37fd` | 432 个文件 |
+| 2026-12-09 | `xlwings-lite` | web(新图 1) | `1.0.0.119` | 39 页 / 83 文件 |
+
+> 2026-12-09 同步审计（`xlwings-server` `fcd8494`→`bcc37fd` 全量 codeload；`xlwings-lite` web `1.0.0.116`→`1.0.0.119`，39 页 / 83 文件 / 新图 1）：
+> ① **xlwings-server** 上游 `docs/changelog.md` 新增 **1.21.0（2026-12-02）**——`book.app.alert()` 支持 Wasm（`xlwings-server build wasm` 导出独立弹窗页）、新 alert 排队等待而非替换旧弹框、X 关闭计 Cancel（OK-only 计 OK）、`mode="info"/"critical"` 显示图标；**breaking**：移除 `alert_base.html` 模板，改由独立模板 `xlwings_alert.html` 渲染 `GET /xlwings/alert.html`。1.20.3（11-28）为 xlwings 依赖 bump。自研同步：`references/14` §4.8 端点族 `POST /xlwings/alert` 行重写为 `GET /xlwings/alert.html`（独立模板/排队语义/图标）。
+> ② **xlwings-lite** 1.0.0.118（12-06）custom app 支持 Plotly/Altair 图与事件订阅（`xlwings.on()`）、Windows 挂载大卷性能修复；**1.0.0.119（12-07）新增内置调试器**（gutter/F9 断点、DEBUG 面板单步，快捷键同 VS Code）。自研同步：`xlwings-lite/README.md` 页眉 39 页 + 43 图、历史补 116/119 行、索引新增 event-handlers / officejs / debugging 三行；`references/15` 受限表「无调试器」行改为内置调试器能力、4.1 测试小节补调试器 bullet、5.1 Custom App bullet 补 Plotly/Altair 与事件订阅、L15 内容来源补新页；`SKILL.md` L245 资源地图补 event-handlers/officejs/debugging。manifest 已更新（`bcc37fd` / `1.0.0.119`）。三线复核：`track_upstream.py` 线① 19 源 OK、线② 3 锚点全一致、线③ PASS。备份：`D:\WPS灵犀WorkSpace\20261209-09-03-57-947\backup_sync_20261209`（SKILL.md / SYNCLOG.md / manifest.json / references 全部 md 与 upstream-facts.json / xlwings-lite/README.md）。

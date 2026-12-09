@@ -1,7 +1,7 @@
 # xlwings Lite 官方教程文档
 
-> 本目录为 https://lite.xlwings.org/ 官方文档的完整离线镜像（36 页 + 42 张插图），已整理为 Markdown 格式。
-> 抓取/更新：2026-09-15 首版（至 1.0.0.103）；2026-11-06 由 `scripts/sync_upstream.py`（web 源，`scripts/web_mirror.py`）重建于 1.0.0.105，新增 wingman / settings / beta 三页与 5 张 Wingman 截图；2026-11-20 重建至 1.0.0.112（新增 plugins 页 + 2 张插图，共 35 页）；2026-11-25 重建至 1.0.0.113（新增 custom-app 页 + 1 张插图，共 36 页）；2026-11-26 重建至 1.0.0.114（页面结构不变、无新增图）；2026-11-27 重建至 1.0.0.115（页面结构不变、无新增图；新增插件一键安装与 custom app 插件自动打开 App Mode）。原站为 Sphinx 文档站，本文档已去除导航/页脚等模板噪声，站内链接互转相对路径，图片存放于 `_images/`。
+> 本目录为 https://lite.xlwings.org/ 官方文档的完整离线镜像（39 页 + 43 张插图），已整理为 Markdown 格式。
+> 抓取/更新：2026-09-15 首版（至 1.0.0.103）；2026-11-06 由 `scripts/sync_upstream.py`（web 源，`scripts/web_mirror.py`）重建于 1.0.0.105，新增 wingman / settings / beta 三页与 5 张 Wingman 截图；2026-11-20 重建至 1.0.0.112（新增 plugins 页 + 2 张插图，共 35 页）；2026-11-25 重建至 1.0.0.113（新增 custom-app 页 + 1 张插图，共 36 页）；2026-11-26 重建至 1.0.0.114（页面结构不变、无新增图）；2026-12-03 重建至 1.0.0.116（新增 event-handlers、officejs 两页）；2026-12-09 重建至 1.0.0.119（新增 debugging 页 + 1 张调试器插图；custom app 增 Plotly/Altair 图与事件订阅、新增内置调试器）。原站为 Sphinx 文档站，本文档已去除导航/页脚等模板噪声，站内链接互转相对路径，图片存放于 `_images/`。
 
 ## 内容索引
 
@@ -11,6 +11,8 @@
 | [quickstart（快速入门）](quickstart.md) | 快速入门（安装、卸载、首个函数/脚本） |
 | [custom-functions（自定义函数）](custom-functions.md) | 自定义函数（@func/@arg/@ret、pandas/Polars、Object handles、绘图、流式函数） |
 | [custom-scripts（自定义脚本）](custom-scripts.md) | 自定义脚本（@script、按钮触发、App Mode 表单字段） |
+| [event-handlers（事件处理器）](event-handlers.md) | 事件处理器（`@xw.on` 工作簿/工作表/表格事件、`xw.Event` 触发器、选项与去抖；1.0.0.116 起） |
+| [officejs（Office.js API）](officejs.md) | 完整 Office.js Excel API 访问（原生 API 未覆盖处的 `.api` 通道、Wingman 可据此构建任意功能；1.0.0.116 起） |
 | [notebooks](notebooks.md) | Notebooks（类 Jupyter 单元格执行、Markdown 单元格、LaTeX、绘图库） |
 | [xlwings Wingman](wingman.md) | xlwings Wingman（内置 AI 编码智能体：直接改写工作簿并生成可复用的 Python 脚本/函数/笔记本，可连自托管 LLM；1.0.0.105 起） |
 | [Settings](settings.md) | 设置（xlwings Lite 菜单 > Settings 的行为配置） |
@@ -26,6 +28,7 @@
 | [personal-modules（个人模块）](personal-modules.md) | 个人模块（跨工作簿共享代码，类似 Personal.xlsb） |
 | [files](files.md) | 文件（导入导出、云盘挂载） |
 | [editor](editor.md) | 编辑器（VS Code 内核、快捷键、自动补全） |
+| [debugging（调试）](debugging.md) | 内置调试器（脚本断点、单步、变量查看；DEBUG 面板快捷键同 VS Code；1.0.0.119 起） |
 | [tests](tests.md) | 测试（内置 pytest 运行器） |
 | [environment-variables（环境变量）](environment-variables.md) | 环境变量 |
 | [configuration](configuration.md) | 配置 |

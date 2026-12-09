@@ -342,7 +342,7 @@
 - `POST /xlwings/custom-functions-call`：执行端点——`typehint_to_value={CurrentUser, Caller}` **类型提示注入**；`ObjectCacheMissError → stale_object_handle`；`CustomFunctionResult` + `WithScript` 后续脚本
 - `POST /xlwings/custom-scripts-call/{name}`：脚本端点（阶段五 5.2）
 - `GET /xlwings/custom-scripts-meta(.json)`：脚本清单（`.json` 为兼容别名路由）
-- `POST /xlwings/alert`：前端弹窗通道
+- `GET /xlwings/alert.html`：前端弹窗页面——`book.app.alert()` 对话框页（`routers/xlwings.py` 的 `alert` 端点渲染独立模板 `xlwings_alert.html`）；1.21.0 起从 `/xlwings/alert` 路由 + `alert_base.html` 模板改为该独立模板（`alert_base.html` 已移除，自定义过 `xlwings_alert.html` 的需迁移）；Wasm 构建亦导出该页；新 alert 排队等待而非替换旧弹框，关闭图标计为 Cancel（OK-only 计为 OK），`mode="info"/"critical"` 显示图标
 - `GET /pyodide.json`：WASM 模式动态包清单
 - 日志注入防护：`sanitize_log_input`（换行 → `\n` 字面量）——服务端日志处理不可信输入
 

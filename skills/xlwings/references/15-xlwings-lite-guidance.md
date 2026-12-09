@@ -12,7 +12,7 @@
 > 5. **参考**：editor → tests → configuration → environment-variables → troubleshooting → faq → changelog / about / settings / beta。
 > 开发时按"入门 → 进阶 → 分发 → 自托管"的官方路径推进；本文件阶段一/二承载选型与准备，阶段三按"入门组 → 进阶组"展开，阶段四/五/六对应参考/分发/自托管组，阶段七以完整案例收束。
 >
-> **内容来源**：① `xlwings-lite/`（lite.xlwings.org 官方文档离线镜像（含 custom-app 新页与 databases/plugins、wingman/settings/beta），本文件按阶段语义引用，不重复全文）；② `xlwings/xlwings/` 源码（ext 包、main.py、base_classes.py、__init__.py、udfs.py、pro/udfs_officejs.py 的 Lite 分支）——每节"源码验证"块给出官方教程结论对应的实现位置；③ `examples/taxi-duckdb-main/`（Lite 完整案例）；④ `xlwings-sqlookup/`（官方 `SQLOOKUP` 插件源码，见 3.5 插件小节）。
+> **内容来源**：① `xlwings-lite/`（lite.xlwings.org 官方文档离线镜像（含 custom-app/event-handlers/officejs/debugging/databases/plugins、wingman/settings/beta），本文件按阶段语义引用，不重复全文）；② `xlwings/xlwings/` 源码（ext 包、main.py、base_classes.py、__init__.py、udfs.py、pro/udfs_officejs.py 的 Lite 分支）——每节"源码验证"块给出官方教程结论对应的实现位置；③ `examples/taxi-duckdb-main/`（Lite 完整案例）；④ `xlwings-sqlookup/`（官方 `SQLOOKUP` 插件源码，见 3.5 插件小节）。
 
 ## 目录
 
@@ -126,7 +126,7 @@ Lite 提供六类核心能力（`index.md` "What you can do"，各自详展于�
 | TCP/IP 连接不支持 | 不能直连 PostgreSQL/MySQL 等数据库 | SQLite（内存/文件）可用；HTTP 类 API 可用 |
 | Web API 受 CORS 限制 | 服务器须显式允许跨域；GitHub 可用 | 自建 CORS 代理（`web-requests.md`） |
 | Pyodide 内存上限 2GB | 超大工作簿/数据集受限 | 异步 API 按需读取（阶段三 3.7）；超限转本地版/Server |
-| 无调试器 | 无法断点调试 | print + Output pane、pytest 断言 |
+| 内置调试器（1.0.0.119 起，`debugging.md`）：脚本 gutter 或 F9 设断点，DEBUG 面板单步/继续/停止（快捷键同 VS Code，F5/F10/F11/Shift+F5）；辅以 print + Output pane、pytest 断言 |
 | 部分非纯 Python 包需专为 Pyodide 构建 | 冷门 C 扩展包可能缺失 | 查 Pyodide 已构建包列表；纯 Python 包可直接安装 |
 
 **性能认知**（`custom-scripts.md` "Performance"）：同步 API 会在脚本/单元格开始时**把整个工作簿的值全部加载进浏览器**——大工作簿慢且耗内存。两条官方优化路径：① `include`/`exclude` 参数限定只把需要的 sheet 传给 Python；② 异步 API 按需读取（3.7）。这决定了 Lite 开发中"数据边界"是第一设计考量。
@@ -537,7 +537,8 @@ Lite 内置 pytest 运行器，可测试 Python 代码与工作簿本身：
 - **导入自己的代码**：`test_main.py` 中 `import main`（或测试文件与被测模块同目录），测试 `main.py` 的纯函数与转换逻辑；
 - **异步测试**：pytest 支持 `async def test_...`（原生支持 pytest-asyncio），配合 Lite 异步 API 写 `await` 断言；
 - **访问活动工作簿**：测试中 `xw.books.active`（或异步 `await xw.books.get_active()`）拿到当前簿做集成断言；
-- **pytest 配置**：任务窗格可配置 pytest 参数（如 `-k` 选择、`--tb` 回溯格式）。
+- **pytest 配置**：任务窗格可配置 pytest 参数（如 `-k` 选择、`--tb` 回溯格式）；
+- **调试器**（1.0.0.119 起，`debugging.md`）：脚本在行号左侧 gutter 点击设断点（红点，F9 切换），脚本暂停时编辑器定位当前行、底部 DEBUG 面板提供 继续/单步跳过/单步进入/单步跳出/停止（快捷键同 VS Code）——替代原先"print + Output pane"的调试手段。
 
 **与桌面版测试的分工**（对比 `09-testing-debugging-guidance.md`）：桌面版测试 = 本地 Python + COM 集成（`set_mock_caller`/`xw.serve`）；Lite 测试 = 浏览器内 pytest 运行器，天然集成工作簿。**共同点**：都是"纯函数逻辑断言 + 簿对象集成断言"两层；**差异点**：Lite 无 COM 进程、无需 mock caller（book 由加载器注入）、异步 API 需 `await`。
 
@@ -578,7 +579,7 @@ Lite 内置 pytest 运行器，可测试 Python 代码与工作簿本身：
 
 **工程价值**：一个 .xlsx + 加载项 = 完整的终端应用（表单输入 + 按钮动作 + 函数计算 + 输出），是"Excel 作为应用壳"的最轻交付形态。
 
-- **Custom App（支持以插件形式分发；插件一键安装后自动打开 App Mode）**：App Mode 可用自有页面替换默认按钮/表单（`custom-app.md`）——在工作簿加 `index.html` 源文件（可选配 `.css`/`.js`），页面用 `xlwings.runScript()` 调用 Python 脚本；最省事的做法是直接用 Wingman 生成这套 HTML/CSS/JS，再按 Ctrl/Cmd+Shift+M 进 App Mode 显示。
+- **Custom App（支持以插件形式分发；插件一键安装后自动打开 App Mode）**：App Mode 可用自有页面替换默认按钮/表单（`custom-app.md`）——在工作簿加 `index.html` 源文件（可选配 `.css`/`.js`），页面用 `xlwings.runScript()` 调用 Python 脚本；最省事的做法是直接用 Wingman 生成这套 HTML/CSS/JS，再按 Ctrl/Cmd+Shift+M 进 App Mode 显示；custom app 页面可渲染 Plotly/Altair 图（1.0.0.118 起）、经 `xlwings.on()` 订阅工作簿事件（与 `@xw.on` 同源事件与选项，1.0.0.118 起）刷新页面。
 
 ### 5.2 文件、安全与隐私
 
