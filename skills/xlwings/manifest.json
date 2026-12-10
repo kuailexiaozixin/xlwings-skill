@@ -7,8 +7,8 @@
       "repo": "xlwings/xlwings",
       "ref": "main",
       "subpath": "",
-      "pinned_sha": "e9379148ee8059775dcfaf44e0a7b1c28b6dd857",
-      "last_synced": "2026-12-03"
+      "pinned_sha": "ae82fbc771f3d02cc5bd66f4a0d5f777a825899f",
+      "last_synced": "2026-12-10"
     },
     {
       "id": "xlwings-server",
@@ -16,8 +16,8 @@
       "repo": "xlwings/xlwings-server",
       "ref": "main",
       "subpath": "",
-      "pinned_sha": "bcc37fdac34e6997f99cd4a4f5aeb61abdb7a739",
-      "last_synced": "2026-12-09"
+      "pinned_sha": "44bd5b60adb913ed985c78f0c1f08494f3598bba",
+      "last_synced": "2026-12-10"
     },
     {
       "id": "xlwings-lite",
@@ -28,9 +28,9 @@
       "base_url": "https://lite.xlwings.org/",
       "llms_url": "https://lite.xlwings.org/llms-full.txt",
       "index_url": "https://lite.xlwings.org/llms.txt",
-      "pinned_version": "1.0.0.119",
-      "pinned_full_sha": "916ef9a476549a4aa47af5a260db21ad9468b7fdb3fff7a86e84c4476f2ec353",
-      "last_synced": "2026-12-09",
+      "pinned_version": "1.0.0.120",
+      "pinned_full_sha": "59d69e38bf11806d37090d1d13ccc968ef12458ceea19f14f9c70a924581303d",
+      "last_synced": "2026-12-10",
       "pinned_pages": [
         "about.md",
         "app-mode.md",
@@ -72,7 +72,7 @@
         "web-requests.md",
         "wingman.md"
       ],
-      "pinned_local_sha256": "6c6b5f0eee346a3b5c43494499bae82f2ca0e0800ffa7808bd20b4cd7e1a02b0"
+      "pinned_local_sha256": "903cb8c867db7f787ad177d02d050d56ecc11461336d4c3c485640f8d01ee67b"
     },
     {
       "id": "xlwings-sqlookup",
