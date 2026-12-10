@@ -285,7 +285,7 @@
 - 最小函数：`@func def hello(name): return f"Hello {name}!"` → 单元格 `=HELLO("world")`
 - **模块注册铁律**：新增模块必须 `from .myfunctions import *` 回导出到 `custom_functions/__init__.py` 包级——只有能从包直接 import 的函数才会注册进 Excel；仅定义在子模块不够
 - 开发期函数体修改自动重载（热重载通道）；增删函数或改签名需重启 Excel
-- 显示名：`@func(name="helloName")` 保留大小写（0.36.12+；仅 Lite/Server 支持，经典加载项忽略）
+- 显示名：`@func(name="helloName")` 保留大小写（0.36.12+；仅 Studio/Server 支持，经典加载项忽略）
 
 ### 4.2 转换器（`@arg`/`@ret`、类型提示、Annotated）
 
@@ -410,7 +410,7 @@ xlwings Server 在前端集成层内置了一组**透视表支撑脚本**（非�
 | `range-action-callbacks.js` | **range 动作的 Office.js 执行器**：`createSetValues`、`createSetFormula`（内置 `bracketCurrentRowReferences()`：公式中 Excel 表当前行简写 `[@Column]` 会被 Office.js 拒绝，写入前自动改写为等价的 `[@[Column]]`；字符串字面量/带引号表名/显式 `[@[Column]]` 及 `#This Row` 等结构引用原样透传）、`createSetFormulaArray`/条件格式/边框等 range 动作回调 | 公式归一化是当前实现的实质行为：任务窗格写含 `[@列名]` 简写的公式不会再触发 Office.js 拒绝 |
 | `pivot-action-callbacks.js` | **Python 侧 pivot 动作的 Office.js 执行器**：`createAddPivotTable`（含选区保存/恢复）、`createSetPivotTableName`、`createAdd/RemovePivotField`（rows/columns/filters 三区）、`createAdd/Set/RemovePivotValueField`（值字段按 dataHierarchies **索引**寻址——caption 会本地化改名，索引才是稳定句柄）、`createSetPivotLayout`、`createRefreshPivotTable`、`createDeletePivotTable` + `pivotTableFromAction` 身份守卫 | 工厂模式与 chart 回调一致：接收 resolver 返回 `(context, action)` 回调，由 `dispatchActions` 按 func 名注册 |
 
-**配套变化**：`custom-scripts/index.js` 将 `getPivotTableRangeAddress` 等挂入 `globalThis.xlwings` 命名空间（与 `getComments`/`getTableRowRangeAddress` 等并列）；`tests/js/pivot-*.test.js` 三个 JS 测试覆盖身份解析与范围读取。**客户端侧**仅 xlwings Lite（Pyodide/emscripten）经 `js.xlwings.getPivotTableRangeAddress` 直调（remote 引擎同步 `range`/`data_body_range` 仍不支持）；Server 场景服务端 Python 无此读取通道。两端的动作执行（建/改/删/刷新）与范围读取构成同一 wire 协议，客户端 API 见 13 号 1.2.3。
+**配套变化**：`custom-scripts/index.js` 将 `getPivotTableRangeAddress` 等挂入 `globalThis.xlwings` 命名空间（与 `getComments`/`getTableRowRangeAddress` 等并列）；`tests/js/pivot-*.test.js` 三个 JS 测试覆盖身份解析与范围读取。**客户端侧**仅 xlwings Studio（Pyodide/emscripten）经 `js.xlwings.getPivotTableRangeAddress` 直调（remote 引擎同步 `range`/`data_body_range` 仍不支持）；Server 场景服务端 Python 无此读取通道。两端的动作执行（建/改/删/刷新）与范围读取构成同一 wire 协议，客户端 API 见 13 号 1.2.3。
 
 ### 5.3 任务窗格前端栈（`docs/taskpane_intro.md` + jinja/htmx/alpinejs/bootstrap）
 

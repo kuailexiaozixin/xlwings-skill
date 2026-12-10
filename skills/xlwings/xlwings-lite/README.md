@@ -1,13 +1,13 @@
-# xlwings Lite 官方教程文档
+# xlwings Studio 官方教程文档
 
-> 本目录为 https://lite.xlwings.org/ 官方文档的完整离线镜像（39 页 + 43 张插图），已整理为 Markdown 格式。
+> 本目录为 https://studio.xlwings.org/ 官方文档的完整离线镜像（39 页 + 43 张插图），已整理为 Markdown 格式。
 > 抓取/更新：2026-09-15 首版（至 1.0.0.103）；2026-11-06 由 `scripts/sync_upstream.py`（web 源，`scripts/web_mirror.py`）重建于 1.0.0.105，新增 wingman / settings / beta 三页与 5 张 Wingman 截图；2026-11-20 重建至 1.0.0.112（新增 plugins 页 + 2 张插图，共 35 页）；2026-11-25 重建至 1.0.0.113（新增 custom-app 页 + 1 张插图，共 36 页）；2026-11-26 重建至 1.0.0.114（页面结构不变、无新增图）；2026-12-03 重建至 1.0.0.116（新增 event-handlers、officejs 两页）；2026-12-09 重建至 1.0.0.119（新增 debugging 页 + 1 张调试器插图；custom app 增 Plotly/Altair 图与事件订阅、新增内置调试器）。原站为 Sphinx 文档站，本文档已去除导航/页脚等模板噪声，站内链接互转相对路径，图片存放于 `_images/`。
 
 ## 内容索引
 
 | 文档 | 内容 |
 |------|------|
-| [index（xlwings Lite）](index.md) | xlwings Lite 总览（为什么选择 Lite、能做什么、开发者体验、隐私安全） |
+| [index（xlwings Studio）](index.md) | xlwings Studio 总览（为什么选择 Studio、能做什么、开发者体验、隐私安全） |
 | [quickstart（快速入门）](quickstart.md) | 快速入门（安装、卸载、首个函数/脚本） |
 | [custom-functions（自定义函数）](custom-functions.md) | 自定义函数（@func/@arg/@ret、pandas/Polars、Object handles、绘图、流式函数） |
 | [custom-scripts（自定义脚本）](custom-scripts.md) | 自定义脚本（@script、按钮触发、App Mode 表单字段） |
@@ -15,7 +15,7 @@
 | [officejs（Office.js API）](officejs.md) | 完整 Office.js Excel API 访问（原生 API 未覆盖处的 `.api` 通道、Wingman 可据此构建任意功能；1.0.0.116 起） |
 | [notebooks](notebooks.md) | Notebooks（类 Jupyter 单元格执行、Markdown 单元格、LaTeX、绘图库） |
 | [xlwings Wingman](wingman.md) | xlwings Wingman（内置 AI 编码智能体：直接改写工作簿并生成可复用的 Python 脚本/函数/笔记本，可连自托管 LLM；1.0.0.105 起） |
-| [Settings](settings.md) | 设置（xlwings Lite 菜单 > Settings 的行为配置） |
+| [Settings](settings.md) | 设置（xlwings Studio 菜单 > Settings 的行为配置） |
 | [xlwings Wingman Beta](beta.md) | xlwings Wingman Beta（Beta 内测说明） |
 | [plugins（插件）](plugins.md) | 插件（Python 包自动注册脚本 / 自定义函数，1.0.0.112 起；1.0.0.115 起主菜单 > Plugins 一键安装） |
 | [dependencies](dependencies.md) | 依赖安装（requirements.txt、第三方库） |

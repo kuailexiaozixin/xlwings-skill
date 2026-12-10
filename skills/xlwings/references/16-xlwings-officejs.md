@@ -2,13 +2,13 @@
 
 > 本文件由 `references/13-scenario-d-source-code.md` 的 1.2.5 与 1.8 节独立而来：以开发生命周期工作流重排，深度研读 Office.js 引擎源码（`xlwings/pro/_xlofficejs.py` + `xlwings/pro/udfs_officejs.py`），并结合官方教程（`xlwings-lite/custom-functions.md`、`custom-scripts.md`）与加载项工程实践编排成可执行工作流。
 
-> **三文档分工**：Office.js 引擎同时服务 xlwings Server 与 xlwings Lite/Pyodide。
+> **三文档分工**：Office.js 引擎同时服务 xlwings Server 与 xlwings Studio/Pyodide。
 >
 > - 本文件（16）＝ Office.js 引擎**客户端侧整体实现**（值转换层 + UDF/脚本全链路 + socket.io 会话）＋ 构建 Excel Web 加载项的工作流；
 > - `references/14-xlwings-server-guidance.md` ＝ 服务端运行时（xlwings_server 包、FastAPI + Socket.IO、认证部署）；
-> - `references/15-xlwings-lite-guidance.md` ＝ Lite 特有适配（Pyodide 浏览器端、JsNull 空值归一、streaming_callback 直推、BookAsync `_lazy` 懒加载）与自托管。
+> - `references/15-xlwings-lite-guidance.md` ＝ Studio 特有适配（Pyodide 浏览器端、JsNull 空值归一、streaming_callback 直推、BookAsync `_lazy` 懒加载）与自托管。
 >
-> **官方教程的层次**（lite.xlwings.org 文档体系，本文件按阶段语义引用，不重复全文）：
+> **官方教程的层次**（studio.xlwings.org 文档体系，本文件按阶段语义引用，不重复全文）：
 >
 > 1. 函数教程 `custom-functions.md`：Basic syntax → 类型提示/装饰器 → Enum → 日期时间 → 数组维度 → 错误单元格 → 动态数组 → Volatile → Object handles → 绘图 → 流式函数 → 调用格地址 → 函数后脚本；
 > 2. 脚本教程 `custom-scripts.md`：Basic syntax → 脚本参数与 App Mode 表单渲染 → 配置 → 性能；
@@ -33,7 +33,7 @@
 
 | 阶段 | 目的 | 输出物 | 验收要点 |
 |------|------|--------|---------|
-| 〇 认知与选型 | 明确引擎定位与运行时选型 | 选型结论 | 引擎与 Server/Lite 关系讲清、运行时匹配需求 |
+| 〇 认知与选型 | 明确引擎定位与运行时选型 | 选型结论 | 引擎与 Server/Studio 关系讲清、运行时匹配需求 |
 | 一 工程骨架与本地环境 | 后端 HTTPS + WebView2 + 目录结构 | 可启动的 HTTPS 服务 | 证书受信任、任务窗格页可访问 |
 | 二 manifest 清单与侧载 | 把加载项装进 Excel | manifest.xml + 侧载成功 | 清单校验通过、任务窗格可打开 |
 | 三 数据协议基础 | 研读值转换层（JS ↔ Python） | 值转换对照笔记 | 日期/错误/NaN 双向转换机制讲清 |
@@ -48,15 +48,15 @@
 
 ## 阶段〇：认知与选型
 
-- **任务**：明确引擎定位、适用边界，选定运行时（Server 自托管 / Lite 商店 / 纯研读）。
+- **任务**：明确引擎定位、适用边界，选定运行时（Server 自托管 / Studio 商店 / 纯研读）。
 - **要求**：先读三文档分工与 1.1-1.4，再按"选型判定"做决策。
 - **输出物**：选型结论（运行时 + 通道 + 许可边界）。
-- **验收**：能说清引擎在 xlwings 架构中的位置、与 Server/Lite 的关系，所选运行时与实际需求匹配。
+- **验收**：能说清引擎在 xlwings 架构中的位置、与 Server/Studio 的关系，所选运行时与实际需求匹配。
 
 ### 〇.1 产品定位：Office.js 通道在 xlwings 架构中的位置
 
 - **Office.js 是什么**：微软 Office 加载项（Office Add-ins）的统一 JavaScript API。xlwings 借它让 **Excel Web 加载项**（任务窗格 + 自定义函数）调用 Python——函数在单元格里以公式形式出现，脚本以按钮触发，任务窗格承载 UI。
-- **xlwings 的落地方式**：`pro/_xlofficejs.py` 与 `pro/udfs_officejs.py` 实现 Office.js 引擎。引擎**不是独立服务**，而是"协议转换 + 元数据生成"的客户端侧实现：它把 Python 函数包装成 Office.js 自定义函数/脚本清单与 JS 桥，实际执行位置由宿主决定（Server 的服务器或 Lite 的浏览器）。
+- **xlwings 的落地方式**：`pro/_xlofficejs.py` 与 `pro/udfs_officejs.py` 实现 Office.js 引擎。引擎**不是独立服务**，而是"协议转换 + 元数据生成"的客户端侧实现：它把 Python 函数包装成 Office.js 自定义函数/脚本清单与 JS 桥，实际执行位置由宿主决定（Server 的服务器或 Studio 的浏览器）。
 - **文件头注释即定位**："This engine is only used in connection with Office.js UDFs, not with runPython."——runPython（VBA 桥接）走 COM 通道，本引擎专为 Web 加载项的自定义函数/脚本而生。
 - **许可**：PRO 双许可（PolyForm Noncommercial / xlwings PRO License），商业使用需购买许可——研读与自用学习不受限，对外商业化分发注意授权边界。
 
@@ -75,31 +75,31 @@
   - 跨 Web/Excel 端统一的数据类型语义（DataFrame、日期、错误值、对象句柄）。
 - **边界**：
   - 不承载 runPython——VBA 桥接仍走 COM（场景 C）；
-  - 引擎本身不产生 UI——任务窗格由 Office.js 前端承载（Server 的 `taskpane.py` 或 Lite 的 App Mode）；
+  - 引擎本身不产生 UI——任务窗格由 Office.js 前端承载（Server 的 `taskpane.py` 或 Studio 的 App Mode）；
   - 流式函数（asyncgen）**拿不到调用格地址**（`stream` 与 `requiresAddress` 在 Office.js 中互斥），注册期即拒绝——见 4.5 与 5.2。
 
-### 〇.4 与 Server / Lite 的分工
+### 〇.4 与 Server / Studio 的分工
 
-| 维度 | 本文件（16） | 14（Server） | 15（Lite） |
+| 维度 | 本文件（16） | 14（Server） | 15（Studio） |
 |------|------------|-------------|-----------|
 | 角色 | 客户端引擎（协议 + 元数据） | 服务端运行时（FastAPI + Socket.IO） | 浏览器端运行时（Pyodide/WASM） |
 | Python 执行位置 | 无（由宿主决定） | 自己的服务器 | 用户浏览器 |
-| 通信 | socket.io（Server）/ 直推（Lite） | socket.io | Pyodide 进程内 |
+| 通信 | socket.io（Server）/ 直推（Studio） | socket.io | Pyodide 进程内 |
 | 特有适配 | — | 认证授权、Redis、部署 | JsNull 归一、streaming_callback、`_lazy` 懒加载 |
 
-- 同一套 `@xlfunc`/`@script` 装饰器与值转换层，被 Server 与 Lite 两端的调用管线共用——这是三份文档共享的"语义内核"。
+- 同一套 `@xlfunc`/`@script` 装饰器与值转换层，被 Server 与 Studio 两端的调用管线共用——这是三份文档共享的"语义内核"。
 
 ### 〇.5 运行时选型判定
 
 按需求选运行时，决定后续阶段走哪条工程路径：
 
-| 场景 | 选 Server（14） | 选 Lite（15） | 纯研读 |
+| 场景 | 选 Server（14） | 选 Studio（15） | 纯研读 |
 |------|----------------|---------------|--------|
 | 需要自托管、SSO/RBAC、内网 | ✅ | — | — |
 | 免费、免安装、商店分发 | — | ✅ | — |
 | 只学引擎机制/借鉴实践 | — | — | ✅ |
 
-- 选型确定后：Server → 14 号阶段一（部署）+ 本文件阶段一至八（客户端侧）；Lite → 15 号（Lite 工作流）+ 本文件阶段三至六（引擎机制）。
+- 选型确定后：Server → 14 号阶段一（部署）+ 本文件阶段一至八（客户端侧）；Studio → 15 号（Studio 工作流）+ 本文件阶段三至六（引擎机制）。
 
 ## 阶段一：工程骨架与本地运行环境
 
@@ -135,7 +135,7 @@
 ### 3.2 读侧：clean_value_data（JS 值 → Python）
 
 - 逐元素 `_clean_value_data_element`，对传入的二维数组做规整：
-  - **JsNull 哨兵**：Pyodide ≥ 0.28 中 JS `null`（Office.js 空单元格）以 `JsNull` 呈现而非 `None`——`_is_jsnull` 探测并归一为 `empty_as`；空字符串同样归 `empty_as`。**Lite 特有含义见 15 号文档**；
+  - **JsNull 哨兵**：Pyodide ≥ 0.28 中 JS `null`（Office.js 空单元格）以 `JsNull` 呈现而非 `None`——`_is_jsnull` 探测并归一为 `empty_as`；空字符串同样归 `empty_as`。**Studio 特有含义见 15 号文档**；
   - **data types 协议的 dict**（`Error`/日期包装）：取 `basicValue`；`Error` 时按 `err_to_str` 决定返回错误字符串或 `None`；
   - **float 走 `number_builder`**：配合调用侧的转换器（如 DataFrame 的数值构建）做精度规整。
 - 注释明确指出：datetime_builder 在此不受支持——普通日期格式单元格不被识别（该引擎 UDF-only，所有读值都落在自定义函数参数上）。
@@ -205,7 +205,7 @@
 2. 版本一致性（client version ≠ `__version__` → 提示重启 Excel / reload 任务窗格）；
 3. varargs 展平 → 逐参数 `conversion.read` → 可选参数默认值 → `provide_values_for_special_args` 注入；
 4. **三形态执行**：
-   - **asyncgen → 流式**：`background_tasks` 字典、task_key 去重复用、socket.io `set-result-{task_key}` 推流或 Lite `streaming_callback` 直推、`on_task_done` 清理竞态；
+   - **asyncgen → 流式**：`background_tasks` 字典、task_key 去重复用、socket.io `set-result-{task_key}` 推流或 Studio `streaming_callback` 直推、`on_task_done` 清理竞态；
    - **coroutine**：await 执行；
    - **普通函数**：同步调用；
 5. **WithScript 解包**：`CustomFunctionResult(value, script=payload)`——脚本随结果返回（官方对应 "Running a script after a custom function"；流式函数拒绝 WithScript，因脚本与持续推流语义冲突）；
@@ -223,7 +223,7 @@
 ### 5.1 脚本管线 custom_scripts_call
 
 - **直接调用（v0.37.15 新增）**：`@script` 装饰的函数保持原函数可调用，可在另一个脚本里按普通函数语法 `my_script(book, ...)` 调用（async 用 `await`），参数与返回值同裸函数；无需走 `custom_scripts_call` 的引擎装配（该管线负责按钮触发时的 current_user / book 注入 / 参数强制）。实测通过，依据 `docs/whatsnew.md` v0.37.15 与 `tests/test_custom_scripts_call.py` 的 plain-call 用例。
-- current_user 前置 → 注入书对象（`_inject_value`：**BookAsync 注解 → `value.impl._lazy = True`** 懒加载，见 remote 后端 `Range.raw_value`；Lite 侧含义见 15 号文档 3.7）→ 按参数类型提示强制转换 → 执行 → 返回 book。
+- current_user 前置 → 注入书对象（`_inject_value`：**BookAsync 注解 → `value.impl._lazy = True`** 懒加载，见 remote 后端 `Range.raw_value`；Studio 侧含义见 15 号文档 3.7）→ 按参数类型提示强制转换 → 执行 → 返回 book。
 - **book 参数必须恰一个**（`_book_param_hint`：多 Book/BookAsync 注解 → 报错）；`BookAsync` 注解与 `lazy=False` 冲突 → 报错（注解优先，仅与显式 False 矛盾才拒绝）。
 - `script` 装饰器关键词：`include` / `exclude` / `button` / `show_taskpane`；`lazy=` 已弃用 → **`book: xw.BookAsync` 注解**等价（内部统一发 `"lazy"` wire 键）。
 - **官方对应**：`custom-scripts.md` 的 "Script arguments" 类型提示表（`str`→文本框、`int`/`float`→数字框、`bool`→复选框、`Literal`→下拉、`datetime.date`→日期选择器）——引擎的 `_coerce_script_arg` 逐类型强制即该表的实现。
@@ -239,7 +239,7 @@
 
 > 官方教程对应：`custom-functions.md` 的 "Streaming functions"（asyncgen 持续 yield）。教程给三个例子（时钟/随机数/BTC 价格），本节讲引擎如何管理这些长任务。
 
-- **任务**：研读流式函数生命周期，理解长任务在 Server（socket.io）与 Lite（直推）两端的差异。
+- **任务**：研读流式函数生命周期，理解长任务在 Server（socket.io）与 Studio（直推）两端的差异。
 - **要求**：先读官方三个流式示例（用法），再读引擎双字典管理（机制）。
 - **输出物**：一个可运行的流式函数（asyncgen + 订阅）。
 - **验收**：多单元格订阅同一任务不重复起任务、断连后任务取消、重连去重复用。
@@ -280,7 +280,7 @@
 - **官方支撑**：官方 `publish/publish.md`（发布总览）、`publish/publish-add-in-vs-code.md`（VS Code 发布到 Azure，对照）、`publish/deploy-office-add-in-sso-to-azure.md`（SSO 部署）、`publish/maintain-breaking-changes.md`（升级兼容）。
 - **引擎关联**：
   - **App Mode**：`custom_scripts_meta` 的表单定义即 App Mode 渲染数据源（见 5.2）；
-  - **EXE 分发**：xlwings Server 侧可自托管（14 号阶段七），Lite 侧走商店或自托管（15 号阶段六）——本阶段面向"用引擎构建自有加载项"的分发，三种路径按选型取一。
+  - **EXE 分发**：xlwings Server 侧可自托管（14 号阶段七），Studio 侧走商店或自托管（15 号阶段六）——本阶段面向"用引擎构建自有加载项"的分发，三种路径按选型取一。
 
 ## 阶段九：工程借鉴与能力时间线
 
@@ -297,7 +297,7 @@
   - **要求集兼容评估**——Office.js requirement-sets 矩阵是版本兼容评估的权威依据，与阶段九能力时间线对照使用。
 - **能力时间线**（`docs/whatsnew.md`，演进即"哪些能力是哪一版才有"）：
   - Office.js 支持随 PRO 引入，逐步覆盖：值转换 → 自定义函数 → 流式函数 → 对象句柄 → 脚本（WithScript）→ 动态数组/volatile/枚举 → App Mode 表单；
-  - v0.37.16：`app.alert()` 扩展到 Lite（不等待按钮）；`await app.alert_async()` 为 Lite 专属并等待按钮返回。实测签名/参数校验/Lite-only 守卫与源码一致（`xlwings/main.py`、`pro/_xlremote.py`）；Server/桌面端 `alert_async` 会报仅 Lite 支持，勿在 Office.js 通道调用。
+  - v0.37.16：`app.alert()` 扩展到 Studio（不等待按钮）；`await app.alert_async()` 为 Studio 专属并等待按钮返回。实测签名/参数校验/Studio-only 守卫与源码一致（`xlwings/main.py`、`pro/_xlremote.py`）；Server/桌面端 `alert_async` 会报仅 Studio 支持，勿在 Office.js 通道调用。
   - 版本差异直接影响引擎分支：`runtime < 1.4` 的裸值降级、Pyodide ≥ 0.28 的 JsNull 哨兵——升级 Excel/Office.js runtime 前先对照此时间线评估兼容面。
 - **桌面端 `book.officejs()` 通道（上游 officejs-slice 切片引入，与网页端引擎互补）**：桌面版 Book 经 `xlwings/xlwings/main.py` 的 `Book.officejs()` 暴露 Office.js 会话（`.api` 代理解析、嵌套集合 load、RequestContext 快照保持）；配套异常类 `xw.OfficeJsError` 与 `OfficeJsWriteWithheld`（Wingman dry run 扣留写入时抛出，见 `xlwings/xlwings/__init__.py`），并在 `isNullObject` 可用时机上有明确语义。该面仍在快速演进，使用前以 `xlwings/docs/whatsnew.md` 与源码为准。
 
@@ -307,7 +307,7 @@
 |------|------|
 | 值转换层源码 | `xlwings/xlwings/pro/_xlofficejs.py` |
 | UDF/脚本全链路源码 | `xlwings/xlwings/pro/udfs_officejs.py` |
-| 函数教程 | `xlwings-lite/custom-functions.md`（lite.xlwings.org） |
+| 函数教程 | `xlwings-lite/custom-functions.md`（studio.xlwings.org） |
 | 脚本教程 | `xlwings-lite/custom-scripts.md` |
 | 版本演进 | `xlwings/docs/whatsnew.md` |
 | 配套测试 | `xlwings/tests/test_custom_functions_officejs.py` 等（见阶段七） |
@@ -315,4 +315,4 @@
 | 官方测试/发布文档 | Microsoft Learn `testing/` 与 `publish/` 目录（见阶段七/八官方支撑） |
 | 桌面端 officejs 会话 | `xlwings/xlwings/main.py` 的 `Book.officejs()`；异常类在 `xlwings/xlwings/__init__.py` |
 | 服务端侧 | `references/14-xlwings-server-guidance.md`（Server 运行时） |
-| Lite 适配 | `references/15-xlwings-lite-guidance.md`（浏览器端分支） |
+| Studio 适配 | `references/15-xlwings-lite-guidance.md`（浏览器端分支） |

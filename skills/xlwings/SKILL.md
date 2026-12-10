@@ -1,6 +1,6 @@
 ---
 name: xlwings
-description: xlwings 全场景技能：自动化操作 Excel——Python 脚本与 MCP 两种方式（场景 A）、Web/服务化方案——xlwings Server / Lite / Office.js（场景 B）、开发 VBA 宏或 VBA 加载项（场景 C）、源码学习与二次开发（场景 D）。场景 C 提供 13 步完整工作流（需求→环境→设计→Python→VBA→Ribbon→UDF→配置→测试→交付→安装→集成验证→分发），含 12 个质量门禁、便携运行时分发、白标 xlam 构建。触发关键词：xlwings、Excel 自动化、Python 操作 Excel、Excel 加载项、xlam、UDF、RunPython、Ribbon、VBA 桥接、数据回填、面板交互、MCP、xlwings Server、xlwings Lite、Office.js。
+description: xlwings 全场景技能：自动化操作 Excel——Python 脚本与 MCP 两种方式（场景 A）、Web/服务化方案——xlwings Server / Studio / Office.js（场景 B）、开发 VBA 宏或 VBA 加载项（场景 C）、源码学习与二次开发（场景 D）。场景 C 提供 13 步完整工作流（需求→环境→设计→Python→VBA→Ribbon→UDF→配置→测试→交付→安装→集成验证→分发），含 12 个质量门禁、便携运行时分发、白标 xlam 构建。触发关键词：xlwings、Excel 自动化、Python 操作 Excel、Excel 加载项、xlam、UDF、RunPython、Ribbon、VBA 桥接、数据回填、面板交互、MCP、xlwings Server、xlwings Studio、Office.js。
 license: MIT
 ---
 
@@ -28,8 +28,8 @@ license: MIT
 本地上游原文目录共 **19 路**（18 路 git 快照 + 1 路官网镜像 `xlwings-lite/`），随官方仓库/官网演进，由脚本统一跟踪，**禁止手改上游原文**（git 为 zip 快照；官网镜像由 llms-full 重建）：
 
 - `xlwings/`：xlwings 核心源码包，跟踪 `main`（开发线，提交数领先最新正式版），快照 commit 见 `manifest.json` 的 `pinned_sha`；目录名不含版本号
-- `examples/`、`MCP-Server/` 与技能根目录下全部开源仓库：`xlwings-server`（跟 main，目录在技能根目录 `xlwings-server/`，由 examples/ 迁出）、`xlwings-sqlookup`（跟 main，目录在技能根目录 `xlwings-sqlookup/`；xlwings Lite 官方插件，为单元格提供 `SQLOOKUP` 自定义函数——用 SQLite 内存引擎对 Excel 范围/表格跑 SQL 查询）、`mcp-server-xlwings`、`xlwings-mcp-server`、`excel-mcp`、`Excel_MCP_Server`、`Excel_udf_itus`、`cross-check-reports`、`excel-automated-testing`、`python-for-excel-course`、`simulation-demo`、`static-excel-test`、`taxi-duckdb`、`xl-pq-handler`、`xlwings-demo`、`xlwings-eikon`、`xlwings-factsheet-demo`——后 15 个跟踪默认分支（main/master）
-- `xlwings-lite/`：lite.xlwings.org 官方文档离线镜像（**web 源，非 git 快照**）——文档源为私有 Sphinx 构建、公开仓库 `xlwings/xlwings-lite` 仅做 issue 跟踪，故漂移判据改用站点暴露的 `llms.txt`/`llms-full.txt`（顶层 changelog 版本号 + 页面集合）；`scripts/sync_upstream.py` 对其走 web 分支，重建算法在 `scripts/web_mirror.py`（分页 + 排版归一 + 合并缺失图片，保留自研 README/`_images/`）
+- `examples/`、`MCP-Server/` 与技能根目录下全部开源仓库：`xlwings-server`（跟 main，目录在技能根目录 `xlwings-server/`，由 examples/ 迁出）、`xlwings-sqlookup`（跟 main，目录在技能根目录 `xlwings-sqlookup/`；xlwings Studio 官方插件，为单元格提供 `SQLOOKUP` 自定义函数——用 SQLite 内存引擎对 Excel 范围/表格跑 SQL 查询）、`mcp-server-xlwings`、`xlwings-mcp-server`、`excel-mcp`、`Excel_MCP_Server`、`Excel_udf_itus`、`cross-check-reports`、`excel-automated-testing`、`python-for-excel-course`、`simulation-demo`、`static-excel-test`、`taxi-duckdb`、`xl-pq-handler`、`xlwings-demo`、`xlwings-eikon`、`xlwings-factsheet-demo`——后 15 个跟踪默认分支（main/master）
+- `xlwings-lite/`：studio.xlwings.org 官方文档离线镜像（**web 源，非 git 快照**）——文档源为私有 Sphinx 构建、公开仓库 `xlwings/xlwings-lite` 仅做 issue 跟踪，故漂移判据改用站点暴露的 `llms.txt`/`llms-full.txt`（顶层 changelog 版本号 + 页面集合）；`scripts/sync_upstream.py` 对其走 web 分支，重建算法在 `scripts/web_mirror.py`（分页 + 排版归一 + 合并缺失图片，保留自研 README/`_images/`）
 
 **组件**：
 - `manifest.json`：上游锁定清单（git 源：repo / ref / local_dir / pinned_sha / last_synced；web 源额外含 `type:"web"` / base_url / llms_url / index_url / pinned_version / pinned_full_sha / pinned_pages，单一事实来源）
@@ -64,7 +64,7 @@ license: MIT
 
 **核心原则**：
 - 场景 C（VBA 宏 / VBA 加载项开发）是本技能的主干，提供 13 步完整工作流与 12 个质量门禁
-- 场景 A/B/D 为支线：A（自动化，含 MCP）、B（Web/服务化：Server/Lite/Office.js）、D（源码研读），提供主线步骤与资源导航
+- 场景 A/B/D 为支线：A（自动化，含 MCP）、B（Web/服务化：Server/Studio/Office.js）、D（源码研读），提供主线步骤与资源导航
 - 坑点优先沉淀 `docs/troubleshooting.md`，只有核心主干规则才进本 SKILL.md
 - 禁止绝对路径；技能外发后所有路径基于技能根目录相对计算
 - **references 文档为独立扩展参考，内容节点间不做内容级互引**（仅案例详展位置等路由指针例外）；SKILL.md 承载完成工作流所需的全部核心规则
@@ -73,7 +73,7 @@ license: MIT
 
 | 目录 | 用途 | 加载时机 |
 |------|------|---------|
-| `references/` | 00 索引 + 工作流各阶段深度指南 + 场景 A/MCP/D + Server/Lite/Office.js 专题。进入 references 前先读 `references/00-index.md` 决策索引 | 进入对应阶段需要深度扩展时按需读取 |
+| `references/` | 00 索引 + 工作流各阶段深度指南 + 场景 A/MCP/D + Server/Studio/Office.js 专题。进入 references 前先读 `references/00-index.md` 决策索引 | 进入对应阶段需要深度扩展时按需读取 |
 | `templates/` | 代码模板（VBA 模块、Ribbon XML、Python 桥接、UDF、面板入口、测试、安装脚本） | 编码阶段直接复制使用 |
 | `scripts/` | 可执行脚本（门禁 12 个、构建脚本、配置激活、路由校验、release_tool 分发工具链） | 工作流各步门禁与构建时调用 |
 | `docs/` | 坑点沉淀（`troubleshooting.md`，持续追加）与 Python/面板专项排查（`troubleshooting-python.md`） | 遇到问题时查阅 |
@@ -102,7 +102,7 @@ license: MIT
 ```
 用户需求
 ├─ 自动化操作 Excel（Python 脚本 / MCP）→ 场景 A
-├─ Web / 服务化方案（Server / Lite / Office.js 加载项）→ 场景 B（指向 14/15/16 号文档）
+├─ Web / 服务化方案（Server / Studio / Office.js 加载项）→ 场景 B（指向 14/15/16 号文档）
 ├─ 开发 VBA 宏或 VBA 加载项 → 场景 C（主干）
 └─ 源码研读 / 二次开发 / 教学演示 / 产物质检 → 场景 D
 ```
@@ -235,32 +235,32 @@ import xlwings as xw
 3. **权限最小化**：只暴露任务所需的最小工具集，不暴露完整文件系统
 
 ---
-## 5 场景 B：Web / 服务化 Excel 方案（xlwings Server / Lite / Office.js）
+## 5 场景 B：Web / 服务化 Excel 方案（xlwings Server / Studio / Office.js）
 
 **适用**：需要 Excel 能力跑在**浏览器 / 服务器**而非本机 COM——多人在线协作、Excel on the web、企业级部署（SSO/RBAC）、目标机无 Python。三条 Web 通道的深度参考文档：
 
 | 通道 | 定位 | 参考文档 | 关键资源 |
 |------|------|---------|---------|
 | xlwings Server | 服务端运行时（FastAPI + Socket.IO + Redis），Office.js 加载项后端 | `references/14-xlwings-server-guidance.md` | `xlwings-server/`（docs 教程 + xlwings_server 包 + deployment/nginx/scripts/tests） |
-| xlwings Lite | 浏览器端运行时（Pyodide/WASM），免费自包含 | `references/15-xlwings-lite-guidance.md` | `xlwings-lite/`（官方文档镜像，含 wingman/settings/beta/custom-app/plugins 一键安装/event-handlers/officejs/debugging）+ taxi-duckdb 案例 + `xlwings-sqlookup/` 官方插件源码（`SQLOOKUP` 单元格级 SQL 查询 + 自带 App Mode 示例页） |
-| Office.js 引擎 | 客户端引擎（值转换层 + UDF/脚本全链路），Server 与 Lite 共享的语义内核 | `references/16-xlwings-officejs.md` | `xlwings/xlwings/pro/_xlofficejs.py` + `udfs_officejs.py` |
+| xlwings Studio | 浏览器端运行时（Pyodide/WASM），免费自包含 | `references/15-xlwings-lite-guidance.md` | `xlwings-lite/`（官方文档镜像，含 wingman/settings/beta/custom-app/plugins 一键安装/event-handlers/officejs/debugging）+ taxi-duckdb 案例 + `xlwings-sqlookup/` 官方插件源码（`SQLOOKUP` 单元格级 SQL 查询 + 自带 App Mode 示例页） |
+| Office.js 引擎 | 客户端引擎（值转换层 + UDF/脚本全链路），Server 与 Studio 共享的语义内核 | `references/16-xlwings-officejs.md` | `xlwings/xlwings/pro/_xlofficejs.py` + `udfs_officejs.py` |
 
 **工作流**：
 
 ```
-需求判定 → 选型（Server / Lite / 引擎研读）→ 按对应文档阶段推进 → 验证交付
+需求判定 → 选型（Server / Studio / 引擎研读）→ 按对应文档阶段推进 → 验证交付
 ```
 
 1. **需求判定**：确认是否真的需要 Web/服务化路线。单机离线自动化走场景 A；桌面 VBA 生态走场景 C；需要浏览器端 / 服务器集中 / 多人在线 / SSO 才走本场景。
 2. **选型**：
    - 需要自有服务器、企业认证、Python 集中 → **Server**（14 号文档，8 阶段工作流）
-   - 需要免费、浏览器内自包含、无服务器 → **Lite**（15 号文档，7 阶段工作流）
+   - 需要免费、浏览器内自包含、无服务器 → **Studio**（15 号文档，7 阶段工作流）
    - 需要理解 Web 加载项底层机制、自定义函数/脚本协议 → **Office.js 引擎**（16 号文档，7 阶段工作流）
 3. **推进**：按所选文档的阶段 → 步骤 → 输出物执行（14/15/16 号文档均为开发生命周期工作流编排，各阶段含任务内容 / 步骤 / 输出物）。
 4. **验证**：三通道共用的 "加载项三件套" 检查（manifest / 端点 / 任务窗格）见 14 号文档 0 定位。
 
 **核心原则**：
-- Office.js 引擎是 Server 与 Lite 共享的语义内核（值转换层 + UDF/脚本管线）——先读 16 号理解机制，再进 14/15 应用；
+- Office.js 引擎是 Server 与 Studio 共享的语义内核（值转换层 + UDF/脚本管线）——先读 16 号理解机制，再进 14/15 应用；
 - 本场景三条通道均不承载 runPython（VBA 桥接走场景 C）与 COM 桌面自动化（场景 A）；
 - Web 通道的 "目标机" 是无状态的浏览器——一切状态在 Server（Redis）或浏览器（Pyodide）侧管理。
 ---
@@ -269,7 +269,7 @@ import xlwings as xw
 
 ### 6.1 场景能力与核心原则
 
-场景 C 覆盖：VBA 宏、RunPython 桥接、UDF 自定义函数（桌面 UDF）、Ribbon 自定义、UserForm 窗体、桌面面板（pywebview+FastHTML）、白标 xlam 加载项、便携运行时分发。**专指桌面 VBA 通道**；Web/Office.js 加载项（Server/Lite）不属本场景，见场景 B（5 章）。
+场景 C 覆盖：VBA 宏、RunPython 桥接、UDF 自定义函数（桌面 UDF）、Ribbon 自定义、UserForm 窗体、桌面面板（pywebview+FastHTML）、白标 xlam 加载项、便携运行时分发。**专指桌面 VBA 通道**；Web/Office.js 加载项（Server/Studio）不属本场景，见场景 B（5 章）。
 
 **架构约束（必须遵守）**：
 1. **RunPython 不支持传参/返回值**：需参数时改用 UDF 或从单元格读写
@@ -847,7 +847,7 @@ release_tool 分发必须执行 `smoke_test.py --install-dir <安装目录>`，5
 
 平台差异汇总见 `xlwings/docs/missing_features.md`。
 
-Web 加载项（Lite）完整案例 `examples/taxi-duckdb-main/`（一个内嵌 Office.js 加载项与 Python 脚本的自包含 .xlsx，DuckDB 数据应用，不依赖 PRO/Server）——内嵌内容已提取至 `taxi-duckdb-main/taxi-duckdb-main/extracted/`（`extract_webextension.py` 一步到位：解包到 `full/` 且 `main.py` / `requirements.txt` 解码明文就地生成），案例研读见 `references/15-xlwings-lite-guidance.md` 阶段七，条目说明见 `examples/ReadMe.md` 第 10 节。
+Web 加载项（Studio）完整案例 `examples/taxi-duckdb-main/`（一个内嵌 Office.js 加载项与 Python 脚本的自包含 .xlsx，DuckDB 数据应用，不依赖 PRO/Server）——内嵌内容已提取至 `taxi-duckdb-main/taxi-duckdb-main/extracted/`（`extract_webextension.py` 一步到位：解包到 `full/` 且 `main.py` / `requirements.txt` 解码明文就地生成），案例研读见 `references/15-xlwings-lite-guidance.md` 阶段七，条目说明见 `examples/ReadMe.md` 第 10 节。
 
 ### 7.2 入门学习与教学演示
 
@@ -859,11 +859,11 @@ Web 加载项（Lite）完整案例 `examples/taxi-duckdb-main/`（一个内嵌 
 
 ### 7.4 PRO 功能研读（仅源码研读，不部署运行）
 
-xlwings PRO 为双许可（PolyForm Noncommercial 1.0.0 / 商业许可），无许可调用抛 `LicenseError`；第三方开源组件许可清单见 `xlwings/docs/opensource_licenses.md`。核心能力包括四种引擎（excel/remote/calamine/officejs）、Reports 报告系统、Reader 只读引擎、code embed/release 部署、ObjectHandle 自定义对象传递。深度技术分析见 `references/13-scenario-d-source-code.md`：引擎原理（含 calamine 只读引擎 `pro/_xlcalamine.py` 的 Python 适配层与 Office.js 转换层）见 1.2 节，许可证机制见 1.1，Reports 架构见 1.3，部署机制见 1.4；Office.js 自定义函数与自定义脚本的完整源码研读（remote 引擎转换层、注入类型、流式推流、data types 协议、locale 日期归一）已独立为 `references/16-xlwings-officejs.md`（与官方教程对照的工作流编排）。**xlwings Lite（免费 Web 加载项）的独立参考手册（产品能力/运行机制/开发工作流/自托管/taxi-duckdb 案例 + BookAsync 等源码研读）见 `references/15-xlwings-lite-guidance.md`**。
+xlwings PRO 为双许可（PolyForm Noncommercial 1.0.0 / 商业许可），无许可调用抛 `LicenseError`；第三方开源组件许可清单见 `xlwings/docs/opensource_licenses.md`。核心能力包括四种引擎（excel/remote/calamine/officejs）、Reports 报告系统、Reader 只读引擎、code embed/release 部署、ObjectHandle 自定义对象传递。深度技术分析见 `references/13-scenario-d-source-code.md`：引擎原理（含 calamine 只读引擎 `pro/_xlcalamine.py` 的 Python 适配层与 Office.js 转换层）见 1.2 节，许可证机制见 1.1，Reports 架构见 1.3，部署机制见 1.4；Office.js 自定义函数与自定义脚本的完整源码研读（remote 引擎转换层、注入类型、流式推流、data types 协议、locale 日期归一）已独立为 `references/16-xlwings-officejs.md`（与官方教程对照的工作流编排）。**xlwings Studio（免费 Web 加载项）的独立参考手册（产品能力/运行机制/开发工作流/自托管/taxi-duckdb 案例 + BookAsync 等源码研读）见 `references/15-xlwings-lite-guidance.md`**。
 
 ### 7.5 服务端工程与部署机制
 
-官方 xlwings Server 实现位于 `xlwings-server/`（与源码包独立，source-available 双许可），为 Excel 与 Google Sheets 提供 Python 支持，可自托管于裸机/Linux VM/Docker Compose/Kubernetes/Serverless。**其完整六块研读（docs 教程 / xlwings_server 包 / deployment / nginx / scripts / tests）与开发生命周期工作流（预研选型→初始化→扩展机制→自定义函数/脚本→认证安全→测试调试→部署运维升级）见 `references/14-xlwings-server-guidance.md`（Office.js Excel 加载项的后端运行时，8 阶段工作流，13-d 1.7 已压缩为指针）；Office.js 客户端引擎（值转换层 + UDF/脚本全链路，Server 与 Lite 共享的语义内核）见 `references/16-xlwings-officejs.md`**。Python 代码部署三种方式：ZIP 打包（与工作簿同名，xlwings 自动识别）、RunFrozenPython（PyInstaller 冻结 .exe，仅 Windows 不支持 UDF）、PRO 部署（`code embed`/`release`，需许可）。
+官方 xlwings Server 实现位于 `xlwings-server/`（与源码包独立，source-available 双许可），为 Excel 与 Google Sheets 提供 Python 支持，可自托管于裸机/Linux VM/Docker Compose/Kubernetes/Serverless。**其完整六块研读（docs 教程 / xlwings_server 包 / deployment / nginx / scripts / tests）与开发生命周期工作流（预研选型→初始化→扩展机制→自定义函数/脚本→认证安全→测试调试→部署运维升级）见 `references/14-xlwings-server-guidance.md`（Office.js Excel 加载项的后端运行时，8 阶段工作流，13-d 1.7 已压缩为指针）；Office.js 客户端引擎（值转换层 + UDF/脚本全链路，Server 与 Studio 共享的语义内核）见 `references/16-xlwings-officejs.md`**。Python 代码部署三种方式：ZIP 打包（与工作簿同名，xlwings 自动识别）、RunFrozenPython（PyInstaller 冻结 .exe，仅 Windows 不支持 UDF）、PRO 部署（`code embed`/`release`，需许可）。
 
 ### 7.6 产物质检
 
@@ -876,7 +876,7 @@ xlwings PRO 为双许可（PolyForm Noncommercial 1.0.0 / 商业许可），无�
 
 实战任务案例（Eikon 数据接入、Excel/Web 双端原型、Power Query 库管理）由场景 A 4.3 引用介绍，详细展开见 `references/11-scenario-a-python-automation.md` 七章 7.4–7.6。
 
-xlwings PRO 深度技术分析（许可证机制、四引擎原理、Reports 架构、ObjectHandle）见 `references/13-scenario-d-source-code.md`；PRO 部署机制（code embed/release）对照研读见 `references/10-deployment-delivery.md` 附录 A（开发加载项部署走自研 release_tool 主线）；**xlwings Lite 独立参考手册（免费 Web 加载项，开发生命周期工作流编排）见 `references/15-xlwings-lite-guidance.md`**；Office.js 引擎（Server 与 Lite 共享的语义内核）见 `references/16-xlwings-officejs.md`；xlwings Server 服务端的独立深度参考（开发生命周期工作流编排，六块全覆盖，13-d 1.7 已指针化）见 `references/14-xlwings-server-guidance.md`。
+xlwings PRO 深度技术分析（许可证机制、四引擎原理、Reports 架构、ObjectHandle）见 `references/13-scenario-d-source-code.md`；PRO 部署机制（code embed/release）对照研读见 `references/10-deployment-delivery.md` 附录 A（开发加载项部署走自研 release_tool 主线）；**xlwings Studio 独立参考手册（免费 Web 加载项，开发生命周期工作流编排）见 `references/15-xlwings-lite-guidance.md`**；Office.js 引擎（Server 与 Studio 共享的语义内核）见 `references/16-xlwings-officejs.md`；xlwings Server 服务端的独立深度参考（开发生命周期工作流编排，六块全覆盖，13-d 1.7 已指针化）见 `references/14-xlwings-server-guidance.md`。
 
 ---
 

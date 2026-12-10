@@ -106,13 +106,13 @@ sheet.comments['A1'].delete()
 
 **引擎差异**（逐行核对于 `_xlwindows.py`/`_xlmac.py`/`pro/_xlremote.py`）：
 
-| 能力 | Windows 桌面 | macOS 桌面 | remote 引擎（Server/Lite） |
+| 能力 | Windows 桌面 | macOS 桌面 | remote 引擎（Server/Studio） |
 |------|------------|-----------|--------------------------|
 | `add_comment`（线程批注） | ✅（COM `AddCommentThreaded`） | ❌（AppleScript 不支持，抛 NotImplementedError） | ✅（wire `addComment`，要求 Office.js 客户端） |
 | `add_note`（备注） | ✅（COM `AddComment`） | ✅ | ✅（要求 ExcelApi 1.18） |
-| `comment`/`comments` 同步读 | ✅（`CommentThreaded`/`CommentsThreaded`） | ❌ | ❌ 同步读不支持，须 `await get_comment()`/`get_comments()`（仅 Lite/emscripten） |
-| `replies`/`add_reply` | ✅（COM `Replies`/`AddReply`） | ❌ | ✅ `add_reply`；读须 `await get_replies()`（仅 Lite） |
-| `resolved`（已解决状态） | ❌（COM 不暴露，抛 NotImplementedError） | ❌ | ✅ `set_resolved()`；读须 `await get_resolved()`（仅 Lite） |
+| `comment`/`comments` 同步读 | ✅（`CommentThreaded`/`CommentsThreaded`） | ❌ | ❌ 同步读不支持，须 `await get_comment()`/`get_comments()`（仅 Studio/emscripten） |
+| `replies`/`add_reply` | ✅（COM `Replies`/`AddReply`） | ❌ | ✅ `add_reply`；读须 `await get_replies()`（仅 Studio） |
+| `resolved`（已解决状态） | ❌（COM 不暴露，抛 NotImplementedError） | ❌ | ✅ `set_resolved()`；读须 `await get_resolved()`（仅 Studio） |
 
 ### 3.2 旧式备注（Note）——用 add_note 创建
 
@@ -272,7 +272,7 @@ sheet['A1'].characters[5:].font.bold = True  # "1000" 加粗
 - **`database/database.py`**（SQLite → Excel 回填）：`sqlite3` 连接 `chinook.sqlite` → 查询结果 → `xw.Range` 写入指定工作表——外部数据源接入 Excel 的最小闭环（场景 A 数据接入参考）；`database.xlsm` 为已装配演示工作簿；
 - **`mpl/mpl.py`**（matplotlib → Excel）：matplotlib/seaborn 绘图 → `xw` 写入图表（`plots` 函数）——场景 A 图表输出样例；`mpl.xlsm` 演示工作簿；
 - **`simulation/simulation.py`**（numpy 蒙特卡洛 → Excel）：纯计算（`simulation` 函数）→ 回填 Excel——场景 A 计算回填样例；与 `simulation-demo-master`（Excel/Web 双端）的计算层同构；
-- **`build_lite.py`**：把 5 个示例目录打包为 `_build/*.zip`（xlwings Lite 运行时加载的示例包）——Lite/Server 场景的示例组织方式。
+- **`build_lite.py`**：把 5 个示例目录打包为 `_build/*.zip`（xlwings Studio 运行时加载的示例包）——Studio/Server 场景的示例组织方式。
 
 ### 7.2 excel-automated-testing-master（自动化测试骨架）
 

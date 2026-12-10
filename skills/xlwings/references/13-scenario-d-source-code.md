@@ -1,6 +1,6 @@
 # 场景 D：xlwings PRO 深度技术分析与源码扩展
 
-> 本文件是场景 D（源码学习与二次开发）的**深度扩展资源**。主文档保留源码架构导航、子场景路由与核心索引；本文件聚焦 xlwings PRO 的深度技术分析（许可证机制、四种引擎原理、Reports 架构、部署机制）、**xlwings 核心源码研读（xlwingsdll 原生桥 + xlwings Python 包架构）**以及入门学习执行步骤与案例总览（社区版案例详展在场景 A/C references，本文件不重复）。**xlwings Lite（免费 Web 加载项）的独立参考手册见 `references/15-xlwings-lite-guidance.md`（原 1.6/4.5 已迁入并指针化）**。
+> 本文件是场景 D（源码学习与二次开发）的**深度扩展资源**。主文档保留源码架构导航、子场景路由与核心索引；本文件聚焦 xlwings PRO 的深度技术分析（许可证机制、四种引擎原理、Reports 架构、部署机制）、**xlwings 核心源码研读（xlwingsdll 原生桥 + xlwings Python 包架构）**以及入门学习执行步骤与案例总览（社区版案例详展在场景 A/C references，本文件不重复）。**xlwings Studio（免费 Web 加载项）的独立参考手册见 `references/15-xlwings-lite-guidance.md`（原 1.6/4.5 已迁入并指针化）**。
 
 ## 目录
 
@@ -10,7 +10,7 @@
   - [1.3 Reports 报告系统架构](#13-reports-报告系统架构)
   - [1.4 PRO 部署机制：code embed 与 release（指针 → 10 号附录 A）](#14-pro-部署机制code-embed-与-release指针--10-号附录-a)
   - [1.5 caller 机制与 ObjectHandle](#15-caller-机制与-objecthandle)
-  - [1.6 xlwings Lite（指针）](#16-xlwings-lite指针)
+  - [1.6 xlwings Studio（指针）](#16-xlwings-studio指针)
   - [1.7 xlwings Server 官方工程技术研读](#17-xlwings-server-官方工程技术研读)
    - [1.8 Office.js 引擎（指针，详见 16 号文档）](#18-officejs-引擎指针详见-16-号文档)
 - [二、xlwings 核心源码研读（xlwingsdll + xlwings 包）](#二xlwings-核心源码研读xlwingsdll--xlwings-包)
@@ -97,7 +97,7 @@ xlwings 0.37.4 通过 `xw.engines` 管理四种引擎，引擎选择决定 `Book
 
 #### 1.2.3 remote 引擎（xlwings Server）
 
-- **实现**：`pro/_xlremote.py`（完整客户端引擎），通过 HTTP REST API 与 xlwings Server 通信；自 2026-10 上游起支持透视表范围读取：`PivotTable.get_range()`/`get_data_body_range()`（report/data_body 两类，**异步且仅 Lite/emscripten**，同步 `range`/`data_body_range` 在 remote 引擎不支持），经注入的 `js.xlwings.getPivotTableRangeAddress` 直调解析实时地址——JS 侧实现见 14 号 5.2b
+- **实现**：`pro/_xlremote.py`（完整客户端引擎），通过 HTTP REST API 与 xlwings Server 通信；自 2026-10 上游起支持透视表范围读取：`PivotTable.get_range()`/`get_data_body_range()`（report/data_body 两类，**异步且仅 Studio/emscripten**，同步 `range`/`data_body_range` 在 remote 引擎不支持），经注入的 `js.xlwings.getPivotTableRangeAddress` 直调解析实时地址——JS 侧实现见 14 号 5.2b
 - **细节去向（单点原则）**：客户端"如何连 Server"的完整机制（JSON 动作协议、lazy load、计算模式映射、颜色规范化、版本校验、对象覆盖）已迁移至 `references/14-xlwings-server-guidance.md` 阶段一 1.6，本处不再展开
 - **对比要点**：与 excel/calamine/officejs 三引擎并列，属"服务端无 Excel 环境、Linux 部署、Google Sheets 支持"通道
 
@@ -155,7 +155,7 @@ xlwings 0.37.4 通过 `xw.engines` 管理四种引擎，引擎选择决定 `Book
 底层 Rust 层见 2.3.2 `src/`（`lib.rs`：`CellValue` 枚举逐类转 Python 对象、`get_values(used_range)` 读区域、`CalamineError` → `XlwingsError` 透传）。
 
 #### 1.2.5 officejs 引擎（Web 加载项）
-**定位**：`pro/_xlofficejs.py`（值转换层）+ `pro/udfs_officejs.py`（UDF/脚本全链路），基于 Office.js API 的 Excel Web 加载项通道——**Server 与 Lite 共享的语义内核**。
+**定位**：`pro/_xlofficejs.py`（值转换层）+ `pro/udfs_officejs.py`（UDF/脚本全链路），基于 Office.js API 的 Excel Web 加载项通道——**Server 与 Studio 共享的语义内核**。
 - **细节去向（单点原则）**：完整源码研读（值转换层 / UDF / 脚本 / socket.io 会话 / 测试）与官方教程对照已独立为 `references/16-xlwings-officejs.md`，本处不再展开；与桌面 UDF（2.2.2）同源异路
 - **细节去向（单点原则）**：完整源码研读（值转换层 / UDF / 脚本 / socket.io 会话 / 测试）与官方教程对照已独立为 `references/16-xlwings-officejs.md`，本处不再展开
 
@@ -217,7 +217,7 @@ Reports 是 xlwings PRO 的核心增值功能，实现"Excel 模板 + 结构化�
 
 - 自定义函数（custom functions）只接收参数，不接收工作簿数据；Excel 发送调用单元格地址字符串
 - `Caller` 类型提示建模这个引用，解析正则支持 `[Book1.xlsx]Sheet1!B21`、`Sheet1!B21`、`'My Sheet'!A1`、`$A$1:$C$3` 等格式
-- 放在 `xlwings.pro` 而非上层框架，确保每个 custom-functions 运行时（xlwings Server、xlwings Lite/Pyodide）都能访问
+- 放在 `xlwings.pro` 而非上层框架，确保每个 custom-functions 运行时（xlwings Server、xlwings Studio/Pyodide）都能访问
 
 **ObjectHandle 机制**（`pro/object_handles.py`）：
 
@@ -225,16 +225,16 @@ Reports 是 xlwings PRO 的核心增值功能，实现"Excel 模板 + 结构化�
 - UDF 返回自定义对象时，ObjectHandle 生成句柄字符串存入单元格，后续 UDF 可通过句柄取回对象
 - 解决 Excel 单元格只能存基本类型的限制，支持链式 UDF 调用（如 `=GetData() → FilterData(A1) → PlotData(B1)`）
 
-### 1.6 xlwings Lite（指针）
+### 1.6 xlwings Studio（指针）
 
-**定位**：xlwings Lite 是嵌入工作簿的轻量版本（Office Web 加载项，运行在 Pyodide 浏览器端 Python 中），免费、跨平台、目标机零安装。
+**定位**：xlwings Studio 是嵌入工作簿的轻量版本（Office Web 加载项，运行在 Pyodide 浏览器端 Python 中），免费、跨平台、目标机零安装。
 
-**细节去向（单点原则）**：Lite 的全部内容（产品定位/能力全景/适用边界、Pyodide 运行机制、信任模型、自定义函数/脚本/Notebooks/异步 API/数据与网络开发工作流、测试调试、App Mode 与分发、自托管部署、taxi-duckdb 完整案例研读、`BookAsync`/`base_classes.py` 异步方法族/`ext/sql.py` 等源码研读）已独立为以**开发生命周期工作流**编排的参考手册：
+**细节去向（单点原则）**：Studio 的全部内容（产品定位/能力全景/适用边界、Pyodide 运行机制、信任模型、自定义函数/脚本/Notebooks/异步 API/数据与网络开发工作流、测试调试、App Mode 与分发、自托管部署、taxi-duckdb 完整案例研读、`BookAsync`/`base_classes.py` 异步方法族/`ext/sql.py` 等源码研读）已独立为以**开发生命周期工作流**编排的参考手册：
 
-- 读 Lite 相关内容一律进入 **`references/15-xlwings-lite-guidance.md`**；
-- 本处不再重复任何 Lite 细节。
+- 读 Studio 相关内容一律进入 **`references/15-xlwings-lite-guidance.md`**；
+- 本处不再重复任何 Studio 细节。
 
-**与本章的关系**：1.8（Office.js 引擎 `pro/_xlofficejs.py` + `udfs_officejs.py` 全链路）是 PRO 侧的 Web 通道实现，Lite 复用其转换层与 UDF/脚本管线（含 `streaming_callback` 的 Lite/Pyodide 直推分支）——该部分属 PRO 源码研读，已独立为 `references/16-xlwings-officejs.md`；Lite 产品侧如何用这些能力见 15 号手册。
+**与本章的关系**：1.8（Office.js 引擎 `pro/_xlofficejs.py` + `udfs_officejs.py` 全链路）是 PRO 侧的 Web 通道实现，Studio 复用其转换层与 UDF/脚本管线（含 `streaming_callback` 的 Studio/Pyodide 直推分支）——该部分属 PRO 源码研读，已独立为 `references/16-xlwings-officejs.md`；Studio 产品侧如何用这些能力见 15 号手册。
 
 ### 1.7 xlwings Server 官方工程技术研读
 
@@ -518,7 +518,7 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 - **Range 读写**：写值/读值/多格同值（`range('A3:B4').value = 123`）；**Excel 数值格式是 float**；日期时间直接赋值；索引记号 `range((1,1))`（1-based 与 Excel 一致）；公式 `range('B1').formula`。
 - **命名区域**：`range('B1').name = 'test'` 后可用 `range('test')` 读写——**读写参数/输出目标单元格的稳固方式，抗 sheet 重组**（课程明确推荐）。
 - **2D 区域**：嵌套列表写左上角；`expand('table'/'down'/'right')` 对应 Ctrl-Shift+方向；`clear_contents()` 只清值 vs `clear()` 连格式。
-- **移动区域/工作表**：`Range.move(destination)`（0.37.7+，整片值/公式/格式一起挪、引用自动更新、源目可重叠）与 `Sheet.move(before=/after=)`（簿内移动工作表）均为同步 API——桌面 COM（Win/mac）与 Lite remote 引擎支持，Office.js/Calamine 不支持。
+- **移动区域/工作表**：`Range.move(destination)`（0.37.7+，整片值/公式/格式一起挪、引用自动更新、源目可重叠）与 `Sheet.move(before=/after=)`（簿内移动工作表）均为同步 API——桌面 COM（Win/mac）与 Studio remote 引擎支持，Office.js/Calamine 不支持。
 - **1D 向量**：横向直接写列表；纵向 `options(transpose=True)`（等价 `[[5],[6],[7],[8]]`）。
 - **`ndim` 选项**：`options(ndim=2)` 强制 2D 读取。
 - **autofit**：单格 `range('A3').autofit()` / 区域列 `range('A1:C3').columns.autofit()` / 整列 `range('A:A').autofit()`。
@@ -652,8 +652,8 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 | `xlwings-demo-master/` | PRO/社区版混合（13 场景） | 子目录地图见下方（唯一明细入口）；PRO 深读见本章 PRO 案例研读 |
 | `xlwings-eikon-master/` | **PRO 部分**（`_report_template.py`/`sample3.py` 用 `create_report`） | 11-scenario-a 七章 7.6（主链路）+ 本章 PRO 案例研读 |
 | `xlwings-server/` | **Server**（FastAPI 服务端工程） | `references/14-xlwings-server-guidance.md`（六块完整研读） |
-| `xlwings-lite/` | Lite（官方文档离线镜像 + README 索引） | `references/15-xlwings-lite-guidance.md`（逐阶段引用源） |
-| `taxi-duckdb-main/` | xlwings Lite / Pyodide + DuckDB（社区版，不依赖 PRO/Server） | `references/15-xlwings-lite-guidance.md` 阶段七（完整案例研读） |
+| `xlwings-lite/` | Studio（官方文档离线镜像 + README 索引） | `references/15-xlwings-lite-guidance.md`（逐阶段引用源） |
+| `taxi-duckdb-main/` | xlwings Studio / Pyodide + DuckDB（社区版，不依赖 PRO/Server） | `references/15-xlwings-lite-guidance.md` 阶段七（完整案例研读） |
 | `python-for-excel-course-main/` | 社区版 | 三章入门学习 |
 | `simulation-demo-master/` | 社区版 | 11-scenario-a 七章 7.4 |
 | `xl-pq-handler-master/` | 社区版 | 11-scenario-a 七章 7.5 |
@@ -671,9 +671,9 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 | `database/database.py` | SQLite → Excel 数据回填 | 11-scenario-a 七章（A 侧）；SQLite 访问细节见下方 4.6 |
 | `mpl/mpl.py` | matplotlib 图表 → Excel | 11-scenario-a 七章（A 侧） |
 | `simulation/simulation.py` | numpy 蒙特卡洛模拟回填 | 11-scenario-a 七章（A 侧） |
-| `build_lite.py` | 打包上述 5 例为 xlwings Lite 的 `_build/*.zip` | 1.6 / 2.2 |
+| `build_lite.py` | 打包上述 5 例为 xlwings Studio 的 `_build/*.zip` | 1.6 / 2.2 |
 
-**结论**：依赖 PRO 的为 `xlwings-factsheet-demo-main`、`xlwings-demo-master`（PRO 部分子目录：reader / restapi / reporting 等，见 4.2 子目录地图）、`xlwings-eikon-master`（Reports 部分）；依赖 Server 的为 `xlwings-server`；`taxi-duckdb-main` 为 **Web 加载项（Lite）案例**，不依赖 PRO/Server，完整研读见 `references/15-xlwings-lite-guidance.md` 阶段七（4.5 已指针化）；**其余全部社区版**由场景 A/场景 C 引用介绍，详细展开见 `references/11-scenario-a-python-automation.md` 七章与 `references/07-udf-guidance.md` 六章——本章不再详展社区版案例（唯二例外：SQLite 数据服务模式在下方 4.6 详展，因其同时是官方源码包案例与 UDF 工程的"数据层"样板）。
+**结论**：依赖 PRO 的为 `xlwings-factsheet-demo-main`、`xlwings-demo-master`（PRO 部分子目录：reader / restapi / reporting 等，见 4.2 子目录地图）、`xlwings-eikon-master`（Reports 部分）；依赖 Server 的为 `xlwings-server`；`taxi-duckdb-main` 为 **Web 加载项（Studio）案例**，不依赖 PRO/Server，完整研读见 `references/15-xlwings-lite-guidance.md` 阶段七（4.5 已指针化）；**其余全部社区版**由场景 A/场景 C 引用介绍，详细展开见 `references/11-scenario-a-python-automation.md` 七章与 `references/07-udf-guidance.md` 六章——本章不再详展社区版案例（唯二例外：SQLite 数据服务模式在下方 4.6 详展，因其同时是官方源码包案例与 UDF 工程的"数据层"样板）。
 
 ### 4.2 xlwings-demo-master 子目录地图（13 项全览）
 
@@ -779,7 +779,7 @@ xlwings 社区版（开源，BSD-3-Clause）由两部分组成：**C++ 原生 DL
 
 ### 4.5 taxi-duckdb（指针）
 
-**定位**：xlwings 官方"一个 .xlsx 自包含完整数据应用"样板——工作簿内嵌 Office Web 加载项（xlwings Lite / Pyodide 0.27.5 浏览器端 Python），任务窗格提供两个 `@script` 按钮，用 DuckDB 直接查询纽约出租车 Parquet 数据并回写 Excel 报告图表。**不依赖 PRO/Server**，是 1.2.5 officejs 引擎 / Lite 的完整实践案例。
+**定位**：xlwings 官方"一个 .xlsx 自包含完整数据应用"样板——工作簿内嵌 Office Web 加载项（xlwings Studio / Pyodide 0.27.5 浏览器端 Python），任务窗格提供两个 `@script` 按钮，用 DuckDB 直接查询纽约出租车 Parquet 数据并回写 Excel 报告图表。**不依赖 PRO/Server**，是 1.2.5 officejs 引擎 / Studio 的完整实践案例。
 
 **细节去向（单点原则）**：该案例的完整研读（xlsx 内嵌结构解密、Python 代码双编码嵌入与执行链、main.py 双脚本四层管线、DuckDB 浏览器端使用模式、桌面端 DuckDB API 扩充与 excel 扩展、工程借鉴）已迁至 **`references/15-xlwings-lite-guidance.md` 阶段七**；内嵌源码提取工具 `extracted/extract_webextension.py` 及其用法见该案例 `extracted/README.md`。本处不再重复任何细节。
 
@@ -817,7 +817,7 @@ Excel 应用系统对接关系型数据的两种官方样例：源码包内置 `
 
 ### 4.7 DuckDB 桌面端数据访问模式（taxi-duckdb 桌面端分支）
 
-taxi-duckdb 案例的 **Lite/Pyodide 浏览器端**研读在 `references/15-xlwings-lite-guidance.md` 阶段七 7.5；本节承接其**桌面端分支**（脱离 Pyodide、本地 Python 场景，供升级到桌面版 / 自建数据层时参考）——属纯桌面端 Python 数据层知识，与 xlwings Lite 无涉，故集中于此（与 4.6 SQLite 模式并列，构成"关系型 / 文件型数据层"两种样板）。
+taxi-duckdb 案例的 **Studio/Pyodide 浏览器端**研读在 `references/15-xlwings-lite-guidance.md` 阶段七 7.5；本节承接其**桌面端分支**（脱离 Pyodide、本地 Python 场景，供升级到桌面版 / 自建数据层时参考）——属纯桌面端 Python 数据层知识，与 xlwings Studio 无涉，故集中于此（与 4.6 SQLite 模式并列，构成"关系型 / 文件型数据层"两种样板）。
 
 **桌面端 DuckDB API 扩充**：
 - **多源混查**：`SELECT ... FROM read_parquet('a.parquet') p JOIN read_xlsx('b.xlsx') x ON p.id = x.id JOIN read_csv_auto('c.csv') c ON ...`——跨格式关联免导入；
