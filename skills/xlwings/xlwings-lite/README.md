@@ -1,7 +1,7 @@
 # xlwings Studio 官方教程文档
 
-> 本目录为 https://studio.xlwings.org/ 官方文档的完整离线镜像（39 页 + 43 张插图），已整理为 Markdown 格式。
-> 抓取/更新：2026-09-15 首版（至 1.0.0.103）；2026-11-06 由 `scripts/sync_upstream.py`（web 源，`scripts/web_mirror.py`）重建于 1.0.0.105，新增 wingman / settings / beta 三页与 5 张 Wingman 截图；2026-11-20 重建至 1.0.0.112（新增 plugins 页 + 2 张插图，共 35 页）；2026-11-25 重建至 1.0.0.113（新增 custom-app 页 + 1 张插图，共 36 页）；2026-11-26 重建至 1.0.0.114（页面结构不变、无新增图）；2026-12-03 重建至 1.0.0.116（新增 event-handlers、officejs 两页）；2026-12-09 重建至 1.0.0.119（新增 debugging 页 + 1 张调试器插图；custom app 增 Plotly/Altair 图与事件订阅、新增内置调试器）。原站为 Sphinx 文档站，本文档已去除导航/页脚等模板噪声，站内链接互转相对路径，图片存放于 `_images/`。
+> 本目录为 https://studio.xlwings.org/ 官方文档的完整离线镜像（42 页 + 43 张插图），已整理为 Markdown 格式。
+> 抓取/更新：2026-09-15 首版（至 1.0.0.103）；2026-11-06 由 `scripts/sync_upstream.py`（web 源，`scripts/web_mirror.py`）重建于 1.0.0.105，新增 wingman / settings / beta 三页与 5 张 Wingman 截图；2026-11-20 重建至 1.0.0.112（新增 plugins 页 + 2 张插图，共 35 页）；2026-11-25 重建至 1.0.0.113（新增 custom-app 页 + 1 张插图，共 36 页）；2026-11-26 重建至 1.0.0.114（页面结构不变、无新增图）；2026-12-03 重建至 1.0.0.116（新增 event-handlers、officejs 两页）；2026-12-09 重建至 1.0.0.119（新增 debugging 页 + 1 张调试器插图；custom app 增 Plotly/Altair 图与事件订阅、新增内置调试器）；2026-12-14 重建至 2.0.0.121（Lite 更名 Studio；新增 eula/privacy/support 合规页组三页，页面结构其余不变）。原站为 Sphinx 文档站，本文档已去除导航/页脚等模板噪声，站内链接互转相对路径，图片存放于 `_images/`。
 
 ## 内容索引
 
