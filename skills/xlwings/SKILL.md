@@ -25,7 +25,7 @@ license: MIT
 
 **上游跟踪与更新机制（技能维护）**：
 
-本地上游原文目录共 **19 路**（18 路 git 快照 + 1 路官网镜像 `xlwings-lite/`），随官方仓库/官网演进，由脚本统一跟踪，**禁止手改上游原文**（git 为 zip 快照；官网镜像由 llms-full 重建）：
+本地上游原文目录（git 快照多路 + 官网镜像 1 路 `xlwings-lite/`，路数以 `manifest.json` 为准），随官方仓库/官网演进，由脚本统一跟踪，**禁止手改上游原文**（git 为 zip 快照；官网镜像由 llms-full 重建）：
 
 - `xlwings/`：xlwings 核心源码包，跟踪 `main`（开发线，提交数领先最新正式版），快照 commit 见 `manifest.json` 的 `pinned_sha`；目录名不含版本号
 - `examples/`、`MCP-Server/` 与技能根目录下全部开源仓库：`xlwings-server`（跟 main，目录在技能根目录 `xlwings-server/`，由 examples/ 迁出）、`xlwings-sqlookup`（跟 main，目录在技能根目录 `xlwings-sqlookup/`；xlwings Studio 官方插件，为单元格提供 `SQLOOKUP` 自定义函数——用 SQLite 内存引擎对 Excel 范围/表格跑 SQL 查询）、`mcp-server-xlwings`、`xlwings-mcp-server`、`excel-mcp`、`Excel_MCP_Server`、`Excel_udf_itus`、`cross-check-reports`、`excel-automated-testing`、`python-for-excel-course`、`simulation-demo`、`static-excel-test`、`taxi-duckdb`、`xl-pq-handler`、`xlwings-demo`、`xlwings-eikon`、`xlwings-factsheet-demo`——后 15 个跟踪默认分支（main/master）
@@ -242,7 +242,7 @@ import xlwings as xw
 | 通道 | 定位 | 参考文档 | 关键资源 |
 |------|------|---------|---------|
 | xlwings Server | 服务端运行时（FastAPI + Socket.IO + Redis），Office.js 加载项后端 | `references/14-xlwings-server-guidance.md` | `xlwings-server/`（docs 教程 + xlwings_server 包 + deployment/nginx/scripts/tests） |
-| xlwings Studio | 浏览器端运行时（Pyodide/WASM），免费自包含 | `references/15-xlwings-lite-guidance.md` | `xlwings-lite/`（官方文档镜像 2.0.0.121，含 wingman/settings/beta/custom-app/plugins 一键安装/event-handlers/officejs/debugging 及 eula/privacy/support 合规页组）+ taxi-duckdb 案例 + `xlwings-sqlookup/` 官方插件源码（`SQLOOKUP` 单元格级 SQL 查询 + 自带 App Mode 示例页） |
+| xlwings Studio | 浏览器端运行时（Pyodide/WASM），免费自包含 | `references/15-xlwings-lite-guidance.md` | `xlwings-lite/`（官方文档镜像：wingman/settings/beta/custom-app/plugins 一键安装/event-handlers/officejs/debugging 及 eula/privacy/support 合规页组，当前版本与页面集合查 `manifest.json` web 源）+ taxi-duckdb 案例 + `xlwings-sqlookup/` 官方插件源码（`SQLOOKUP` 单元格级 SQL 查询 + 自带 App Mode 示例页） |
 | Office.js 引擎 | 客户端引擎（值转换层 + UDF/脚本全链路），Server 与 Studio 共享的语义内核 | `references/16-xlwings-officejs.md` | `xlwings/xlwings/pro/_xlofficejs.py` + `udfs_officejs.py` |
 
 **工作流**：
@@ -780,7 +780,7 @@ release_tool 分发必须执行 `smoke_test.py --install-dir <安装目录>`，5
 
 **操作 4——UDF 测试**（含 UDF 的项目必须执行）：
 - **xlsm 与 xlam 测试模式不同**：xlam 须先加载加载项再创建测试工作簿
-- **白标 xlam UDF 测试前提（保守做法）**：xlwings 0.37.14 + 白标共存已实机核验无 `#NAME?`（标准 addin 无 `xlwings` 同名模块）；为兼容早期版本，测试前仍可禁用标准加载项：
+- **白标 xlam UDF 测试前提（保守做法）**：标准 xlwings 加载项与白标共存已实机核验无 `#NAME?`（标准 addin 无 `xlwings` 同名模块）；为兼容早期版本，测试前仍可禁用标准加载项：
   ```python
   for a in app.api.AddIns:
       if 'xlwings.xlam' in a.Name and 'myproject' not in a.Name:

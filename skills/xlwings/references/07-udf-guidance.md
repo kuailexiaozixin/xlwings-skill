@@ -52,7 +52,7 @@ def corr_matrix(df: Annotated[pd.DataFrame, {"index": False, "header": False}]) 
 
 ### 白标 xlam 与标准 xlwings.xlam 共存（实机核验结论）
 
-- **实机核验（xlwings 0.37.14 + 白标 announcement_downloader.xlam）**：两者可同时加载，
+- **实机核验（标准 xlwings 加载项 + 白标 announcement_downloader.xlam）**：两者可同时加载，
   未出现 `#NAME?`；标准 `xlwings.xlam` 的 VBA 模块已重构为 `Main/Config/Utils` 等，
   **没有** `xlwings` 同名模块；白标 UDF 名为 `announcement_date`/`announcement_type`，
   与标准 UDF 不重名。`#NAME?` 的前提（模块同名）在当前版本不成立。

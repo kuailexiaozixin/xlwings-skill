@@ -17,7 +17,7 @@
 
 | 维度 | geniuskey/mcp-server-xlwings | hyunjae-labs/xlwings-mcp-server | prabodh-hyd/excel-mcp | vohoailinh90/Excel_MCP_Server |
 |------|------------------------------|--------------------------------|---------------------------|-------------------------------|
-| **版本** | 0.4.1 | 1.0.4 | 0.1.0 | 未标注（v1） |
+| **版本** | 以各快照目录声明为准 | 以各快照目录声明为准 | 以各快照目录声明为准 | 未标注（v1） |
 | **PyPI 可安装** | 是（`mcp-server-xlwings`） | 是（`xlwings-mcp-server`） | 否（源码运行） | 否（源码运行） |
 | **依赖** | mcp>=1.0.0, xlwings>=0.30.0 | mcp[cli]>=1.10.1, fastmcp>=2.0.0, xlwings>=0.30.0, typer, pywin32, psutil | mcp[cli]>=1.0.0, xlwings>=0.30.0, pydantic, oletools(macOS) | mcp>=2.0.0, openpyxl>=3.1, pywin32, xlwings>=0.31(Win) |
 | **入口** | `mcp-server-xlwings` / `uvx mcp-server-xlwings` | `xlwings-mcp-server` / `python -m xlwings_mcp` | `python server.py` | `python server.py` |

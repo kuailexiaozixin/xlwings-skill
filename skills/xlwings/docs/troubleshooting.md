@@ -5,7 +5,7 @@
 ## 坑 1：LF 换行符的 Dictionary.cls → VBE Import 编译错误 → 模态框挂死（最隐蔽）
 
 - **症状**：release 后的 xlsm 里任何宏（包括无辜的 Ping 测试函数）一运行就挂死，隐藏 Excel 实例弹模态编译错误框，自动化进程全部卡死。
-- **根因**：技能源码目录里的 `Dictionary.cls` 是 **LF 换行**（15093 字节），VBE 的 `VBComponents.Import` 对 LF-only 文件按损坏内容导入 → 全工程编译失败。同内容 CRLF 版（15567 字节，差值=行数）导入一切正常。
+- **根因**：技能源码目录里的 `Dictionary.cls` 是 **LF 换行**，VBE 的 `VBComponents.Import` 对 LF-only 文件按损坏内容导入 → 全工程编译失败。同内容 CRLF 版导入一切正常。
 - **诊断手法**：分阶段二分（每步保存→重开→Ping），锁定"导入 Dictionary.cls"这一步。
 - **修复**：`release_clone.py` 导入任何 VBA 组件前强制 CRLF 规范化。
 - **教训**：**VBE 只认 CRLF**。所有要 Import 的 .bas/.cls/.frm 必须先规范化换行符。

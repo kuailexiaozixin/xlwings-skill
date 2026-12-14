@@ -35,7 +35,7 @@ MsgBox 会阻塞自动化——测试时用参数化/回调替代弹窗，或确
 ### UDF 冒烟三步
 1. `import_udfs` 注册 2. 单元格写公式 3. 重算断言结果；禁忌：不验证 UDF 依赖服务（xw.serve）就交付
 
-**白标 xlam UDF 测试前提（保守做法；实机核验见下）**：为规避早期版本模块同名冲突，测试前可在 COM 自动化中禁用标准加载项（xlwings 0.37.14 + 本白标已实机核验两者共存无 `#NAME?`，此步非必须但保留以兼容旧版）：
+**白标 xlam UDF 测试前提（保守做法；实机核验见下）**：为规避早期版本模块同名冲突，测试前可在 COM 自动化中禁用标准加载项（标准加载项与本白标已实机核验共存无 `#NAME?`，此步非必须但保留以兼容旧版）：
 ```python
 for a in app.api.AddIns:
     if 'xlwings.xlam' in a.Name and 'myproject' not in a.Name:

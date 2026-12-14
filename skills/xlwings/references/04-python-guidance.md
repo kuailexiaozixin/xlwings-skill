@@ -33,7 +33,7 @@
 | `simulation-demo-master/` | 蒙特卡洛模拟（大量数组运算示范） |
 | `xlwings-factsheet-demo-main/` | 基金数据表 |
 | `xlwings-eikon-master/` | 金融数据终端集成（Refinitiv Eikon） |
-| `xlwings-server/` | xlwings Server（服务端形态，399 文件，按需深读） |
+| `xlwings-server/` | xlwings Server（服务端形态，按需深读） |
 
 ## 三、进阶主题提炼（官方文档要点 + 实战）
 
