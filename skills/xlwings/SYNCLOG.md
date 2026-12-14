@@ -184,3 +184,5 @@
 > ② `xlwings-server` `bcc37fd`→`44bd5b6`（增量 11 改）：changelog 新增 1.21.1（依赖更新），源码/测试/js 侧的 Studio 字样同为品牌重命名（含 custom_functions.md 中 name 参数的支持方描述），无端点或行为变更。
 > ③ `xlwings-lite`（web）`1.0.0.119`→`1.0.0.120`：站点 changelog 记载更名，离线镜像正文已由上游站点换成 Studio 措辞，新官网为 studio.xlwings.org。
 > **用户决定（最终）：完成更名**——2026-12-10 后续指令推翻了「暂不改名」的即时决定：SKILL.md 与 7 份 references/*.md 及 `xlwings-lite/README.md` 正文中的产品名已统一改为 `xlwings Studio`（含简称与官网 `studio.xlwings.org`），共 8 文件；标记锚点同步改写。`xlwings-lite/` 目录名、`15-xlwings-lite-guidance.md` 文件名、manifest 的 web 源键、`xlwings_lite` / `is_official_lite_addin` / `isOfficialLiteAddin` / `build_lite.py` 等标识符、公开仓库名 `xlwings/xlwings-lite` 与历史 changelog 原文均按约定保留。改名备份：`D:\WPS灵犀WorkSpace\20261210-15-33-36-677\backup_rename_20261210`（19 份）。三线复核：`track_upstream.py` 线① 19 源 OK、线② 3 锚点全一致、线③ PASS。
+| 2026-12-14 | `xlwings-lite` | web(新图 0) | `2.0.0.121` | 42 页 / 86 文件 |
+| 2026-12-14 | `xlwings-sqlookup` | codeload | `4f2dcbc` | 18 个文件 |
