@@ -187,3 +187,6 @@
 | 2026-12-14 | `xlwings-lite` | web(新图 0) | `2.0.0.121` | 42 页 / 86 文件 |
 | 2026-12-14 | `xlwings-sqlookup` | codeload | `4f2dcbc` | 18 个文件 |
 | 2026-12-16 | `xlwings-server` | incremental（3 处变更） | `e830bae` | 432 个文件 |
+| 2026-12-21 | `xlwings-mcp-server` | codeload | `6e7c357` | 31 个文件 |
+
+> 2026-12-21 同步审计（单源漂移：`xlwings-mcp-server` `ff6b32c`→`6e7c357`，codeload 31 文件）：上游 v1.0.5（2026-12-18）客户端兼容修复（issue #3，OpenCode on Windows 11）。实质变更：① `xlwings_impl/` 子包**已随 OSS 快照发布**（13 个实现模块 + `__init__.py`），`server.py` 工具函数全部改由该子包实现（源码注释 `All functions now use xlwings_impl - legacy imports removed`），旧快照"子包缺失致新 API ImportError"的断言已失实；② `open_workbook` 省略 `visible` 取 `EXCEL_MCP_VISIBLE`、工作簿已打开则挂载现有会话（响应含 `attached`，绝不关用户工作簿/Excel）、Windows 文件锁改快速共享模式检查、JSON-RPC id 原类型回显、stdio 仅 stdout 走 JSON-RPC、日志 ASCII-only+UTF-8；③ 新增 `EXCEL_MCP_ATTACH_EXISTING`/`EXCEL_MCP_LOG_DIR`/`EXCEL_MCP_DEBUG_LOG`/`EXCEL_MCP_MAX_SESSIONS` 与 `tests/test_issue3.py`。自研同步：`references/12` §3.2 架构特点补 v1.0.5 兼容项、模块表补 `xlwings_impl/`（13 个 `.py`）、注意段改写为"子包已随快照发布、legacy imports 已移除"。manifest 已更新（`6e7c357`）。三线复核：`track_upstream.py` 线① 19 源 OK（漂移清除）、线② 3 锚点全一致、线③ PASS。备份：`D:\WPS灵犀WorkSpace\20261210-15-33-36-677\_backup_20261221\xlwings`（references/12 / SYNCLOG / manifest）。

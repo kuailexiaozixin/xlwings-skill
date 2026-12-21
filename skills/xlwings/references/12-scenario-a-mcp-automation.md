@@ -92,18 +92,20 @@ claude mcp add xlwings -- uvx mcp-server-xlwings
 - **线程安全**：每会话锁，支持并发访问
 - **自动资源管理**：TTL 会话清理 + LRU 淘汰策略
 - **零错误设计**：全面错误处理
+- **v1.0.5（2026-12-18）客户端兼容**：`open_workbook` 省略 `visible` 时取 `EXCEL_MCP_VISIBLE` 环境变量；工作簿已在运行中的 Excel 打开时**挂载现有会话**而非新开实例（响应含 `attached`，且绝不关闭用户工作簿/退出 Excel/强杀进程）；Windows 文件锁检查改用快速共享模式检查（不再 psutil 扫描所有进程句柄）；JSON-RPC id 按原类型回显（满足 string-id 客户端如 OpenCode）；stdio 模式启动/关闭信息走 stderr、stdout 仅 JSON-RPC；日志 ASCII-only + UTF-8 文件，规避 Windows cp1252 控制台 `UnicodeEncodeError`。新增 `EXCEL_MCP_ATTACH_EXISTING`（默认 true）/`EXCEL_MCP_LOG_DIR`/`EXCEL_MCP_DEBUG_LOG`/`EXCEL_MCP_MAX_SESSIONS` 环境变量。
 
 **源码模块**（开源快照 `src/xlwings_mcp/`）：
 | 模块 | 职责 |
 |------|------|
 | `__main__.py` | 入口（fastmcp app） |
-| `server.py` | MCP Server 主逻辑（34 个工具函数分发；`workbook_xlw`/`sheet_xlw` 等经 `xlwings_mcp.xlwings_impl.*` 导入） |
+| `server.py` | MCP Server 主逻辑（工具函数分发；全部经 `xlwings_mcp.xlwings_impl.*` 导入，v1.0.5 起 legacy imports 已移除） |
 | `session.py` | 会话管理（TTL/LRU） |
-| `workbook.py` / `sheet.py` | 工作簿/工作表操作（legacy API） |
+| `workbook.py` / `sheet.py` | 工作簿/工作表操作（legacy 辅助；主流程已走 xlwings_impl） |
 | `exceptions.py` | 异常体系 |
 | `force_close.py` | 强制关闭 Excel 进程 |
+| `xlwings_impl/`（13 个 `.py`） | 新 API 实现层：`workbook_xlw.py`/`sheet_xlw.py`/`data_xlw.py`/`calculations_xlw.py`/`formatting_xlw.py`/`advanced_xlw.py`/`rows_cols_xlw.py`/`validation_xlw.py`/`helpers.py`/`base.py` 等 |
 
-> **注意**：`server.py` 内部引用 `xlwings_impl/` 子包（`workbook_xlw.py`、`data_xlw.py`、`calculations_xlw.py` 等"新 API"实现层），但**该子包不在开源快照内**——上游 OSS 版发布不完整，直接运行其"新 API"分支会 ImportError；legacy API 分支可用。据此，"20 个模块"的旧描述已按快照实况修正。
+> **注意**：`xlwings_impl/` 子包**已随开源快照发布**（`6e7c357` / v1.0.5，13 个实现模块 + `__init__.py`），`server.py` 的工具函数现已全部由该子包实现（源码注释：`All functions now use xlwings_impl - legacy imports removed`）。旧快照（`ff6b32c` 及更早）曾缺失该子包致"新 API 分支 ImportError"，此问题在新版本中已不存在。`tests/test_issue3.py` 为该版新增的回归测试。
 
 **核心工具**（从 README 提取）：
 - `open_workbook`：打开工作簿会话（filepath, visible, read_only）
