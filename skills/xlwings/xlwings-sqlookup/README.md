@@ -1,6 +1,6 @@
 # xlwings-sqlookup
 
-xlwings-sqlookup is an xlwings Lite plugin that adds the `SQLOOKUP` custom function: query your Excel ranges and tables with SQL, right in a cell.
+xlwings-sqlookup is an xlwings Studio plugin that adds the `SQLOOKUP` custom function: query your Excel ranges and tables with SQL, right in a cell.
 
 ![SQLOOKUP screenshot](https://raw.githubusercontent.com/xlwings/xlwings-sqlookup/main/sqlookup-screenshot.png)
 
@@ -8,17 +8,17 @@ xlwings-sqlookup is an xlwings Lite plugin that adds the `SQLOOKUP` custom funct
 =SQLOOKUP("SELECT name, SUM(amount) AS total FROM a JOIN b ON a.id = b.customer_id GROUP BY name", Customers[#All], Orders[#All])
 ```
 
-The SQL engine is [SQLite](https://www.sqlite.org/lang_select.html), running in memory inside xlwings Lite. Your data never leaves Excel.
+The SQL engine is [SQLite](https://www.sqlite.org/lang_select.html), running in memory inside xlwings Studio. Your data never leaves Excel.
 
 ## Installation
 
-1. In xlwings Lite, open `requirements.txt` and add:
+1. In xlwings Studio, open `requirements.txt` and add:
 
    ```text
    xlwings-sqlookup
    ```
 
-2. Restart xlwings Lite.
+2. Restart xlwings Studio.
 
 The `SQLOOKUP` function is now available in every cell of this workbook. You don't need to write any Python code. Since plugins are activated per workbook, repeat these steps for each workbook that should use `SQLOOKUP`.
 
@@ -92,12 +92,12 @@ Since the last argument is a list of date columns whenever it's a single cell wi
 
 ## Moving from the SQLookup add-in
 
-xlwings-sqlookup is an alternative to the [SQLookup add-in](https://sqlookup.com): if you already use xlwings Lite, it gives you the same `SQLOOKUP` function without a separate add-in. Both define a function called `SQLOOKUP`, so you can't have the SQLookup add-in and the xlwings-sqlookup plugin installed at the same time.
+xlwings-sqlookup is an alternative to the [SQLookup add-in](https://sqlookup.com): if you already use xlwings Studio, it gives you the same `SQLOOKUP` function without a separate add-in. Both define a function called `SQLOOKUP`, so you can't have the SQLookup add-in and the xlwings-sqlookup plugin installed at the same time.
 
 The function works the same way as in the SQLookup add-in, with one difference: the date columns in the last argument must match the column names exactly (ignoring case), see [Dates](#dates). The SQLookup add-in also converts columns that merely contain the given text, e.g., `"date"` converts `order_date` and `update_count`. If your formulas rely on this, list the full column names instead, e.g., `"order_date, ship_date"`.
 
 To switch from the SQLookup add-in to the plugin:
 
 1. Remove the SQLookup add-in from Excel.
-2. Clear the Office cache, see [Clear the Office cache](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache). This also deletes data that xlwings Lite keeps in the cache, such as imported files and local environment variables, so make a backup first.
+2. Clear the Office cache, see [Clear the Office cache](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache). This also deletes data that xlwings Studio keeps in the cache, such as imported files and local environment variables, so make a backup first.
 3. Install the plugin as described under [Installation](#installation).
