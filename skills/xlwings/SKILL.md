@@ -116,6 +116,8 @@ license: MIT
 | 白标 xlam 加载项 | 团队/对外 | Ribbon/面板 | 已装 Python | .xlam + XLSTART |
 | 便携运行时分发 | 对外 | Ribbon/面板 | 无 Python | .xlsm/.xlam + runtime |
 
+**场景 A 的冻结 EXE 分发（区别于场景 C 便携运行时）**：维度③「对外无 Python」时，场景 A（纯 Python 脚本 COM 读写 Excel，无需 VBA/加载项/UDF）**首选 PyInstaller 冻结成自包含 EXE**（onedir 交付 zip、或 onefile），目标机不需装 Python、不需 VBA 桥、不需 XLSTART，启动即驱动真实 Excel；它**不同于**上表「便携运行时分发」（那条是场景 C 的 RunPython/VBA 加载项机制，要 Excel + VBA 桥 + ~120MB embedded runtime，且体积与机制都重得多）。判据（不写死 MB，产物实测 + 冒烟为准）：① 先按「三层证据法」裸构建读 `warn-*.txt`——xlwings 无 PyInstaller hook（三层皆空，contrib 只有 `hook-win32com.py` 收 pywin32 COM 运行时），不要默认 `--collect-all xlwings`；② 纯 Python COM 路线产物**不含 `xlwingsdll`**（那条 C++ 原生桥只服务 VBA/UDF/COM-server），体积地板 = OpenSSL + pythonXY + pywin32 COM 运行时（`pythonwin`/`win32com`/`pywintypes`），不可 `--exclude`（排掉则 COM 崩）；③ xlwings 对 numpy/pandas/matplotlib/PIL/cryptography/polars/pyodide 全是惰性 optional，基础 COM 读写不需它们，要出图才按需 `--collect-all matplotlib`；④ 社区常见反范式 spec（`upx=True` + 一把梭 `excludes=['numpy','pandas','Tkinter',...]`）不要照抄——`--noupx`、只 exclude 与运行期 import 无关的库；⑤ 验收不是「EXE 起来」，而是冻结 EXE 驱动真实 Excel 完成一次写读往返、`exit 0` 且按 PID 核实无 `EXCEL` 残留；数值单元格写 int 读回是 **float**（写 40 读回 40.0），断言别按 int 严格相等误报。
+
 ---
 
 ## 3 通用运行基础（所有场景共用）
